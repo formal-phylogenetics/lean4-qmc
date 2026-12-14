@@ -312,4 +312,81 @@ theorem fig10_pmc_coarse :
   · exact (ite_eq_right (hnot 6 (by norm_num))).trans (hempty 6 le_rfl)
   · exact (ite_eq_right (hnot 8 (by norm_num))).trans (hempty 8 (by norm_num))
 
+/-! ### The obstacle for the edge ratio -/
+
+/-- The tree with the cherries `{1,5}`, `{2,6}` and `{3,4}` around a centre (the paper's
+numbering). -/
+def treeSnow : Finset (Finset (Fin 6)) := splitTree {{0, 4}, {1, 5}, {2, 3}}
+
+/-- One short quartet for each internal edge of `treeSnow`: 36|15, 35|26 and 16|34. -/
+def qSnow : Finset (QuartetTree (Fin 6)) :=
+  {quartetTree 5 2 0 4 (by decide), quartetTree 4 2 1 5 (by decide),
+    quartetTree 0 5 2 3 (by decide)}
+
+/-- The cuts of `G(Q)` for the quartet trees `qSnow`: with `g` good and `b` bad edges, `g ≤ 5b`; a
+bad edge in every nonempty cut; and a ratio above `4` only for `{3,4,5} | {1,2,6}`. -/
+theorem cuts_qSnow (S : Finset (Fin 6)) :
+    good qSnow S ≤ 5 * bad qSnow S ∧ (IsNonemptyCut S → 0 < bad qSnow S) ∧
+      (IsNonemptyCut S → 4 * bad qSnow S < good qSnow S → S = {2, 3, 4} ∨ S = {0, 1, 5}) := by
+  revert S
+  simp only [qSnow, IsNonemptyCut]
+  simp (disch := decide) only [good_triple, bad_triple, goodIn_quartetTree, badIn_quartetTree]
+  set_option synthInstance.maxSize 4000 in decide +kernel
+
+/-- The cut `{3,4,5} | {1,2,6}` of `G(Q)` for the quartet trees `qSnow` has ten good and two bad
+edges. -/
+theorem edges_qSnow : good qSnow {2, 3, 4} = 10 ∧ bad qSnow {2, 3, 4} = 2 := by
+  simp only [qSnow]
+  simp (disch := decide) only [good_triple, bad_triple, goodIn_quartetTree, badIn_quartetTree]
+  decide
+
+/-- `s2.6:naive-pmc`: "short quartets pose an obstacle on a divide and conquer approach … a naive
+application of the Parametric MaxCut algorithm will return the erroneous splits": on the tree with
+the cherries `{1,5}`, `{2,6}` and `{3,4}` and one short quartet for each internal edge, the only cut
+of largest edge ratio, `5`, is `{3,4,5} | {1,2,6}`, which is not a split of the tree; every other
+cut has ratio at most `4`, so Parametric MaxCut with an exact MaxCut and `0 < ε < 1` returns it. -/
+theorem snow_obstacle :
+    (∀ q ∈ qSnow, ∃ A ∈ internalSides treeSnow, IsShortFor treeSnow A q) ∧
+      ratioStar qSnow = some 5 ∧ ({2, 3, 4} : Finset (Fin 6)) ∉ treeSnow ∧
+      ∀ maxCut : (Fin 6 → Fin 6 → ℝ) → Finset (Fin 6),
+        (∀ α, 0 < α → IsMaxCut (weights qSnow α) (maxCut (weights qSnow α))) →
+        ∀ ε : ℝ, 0 < ε → ε < 1 → ∃ C, (pmc qSnow maxCut ε).1 = some C ∧
+          (C = {2, 3, 4} ∨ C = {0, 1, 5}) ∧ C ∉ treeSnow := by
+  obtain ⟨g234, b234⟩ := edges_qSnow
+  have hnp : ¬ HasPerfectCut qSnow := fun ⟨S, hS, hp⟩ => ((cuts_qSnow S).2.1 hS).ne' hp
+  have h234 : IsNonemptyCut ({2, 3, 4} : Finset (Fin 6)) := by unfold IsNonemptyCut; decide
+  have hr : edgeRatio qSnow {2, 3, 4} = 5 := by
+    unfold edgeRatio
+    rw [g234, b234]
+    norm_num
+  have hopt : IsRatioOptimal qSnow {2, 3, 4} := ⟨h234, by rw [b234]; norm_num, fun S' _ hb' => by
+    rw [hr]
+    unfold edgeRatio
+    rw [div_le_iff₀ (by exact_mod_cast hb')]
+    exact_mod_cast (cuts_qSnow S').1⟩
+  have hrs : ratioStar qSnow = some 5 := by rw [ratioStar_eq_of_isRatioOptimal hnp hopt, hr]
+  refine ⟨?_, hrs, by decide, fun maxCut hmc ε hε hε1 => ?_⟩
+  · intro q hq
+    simp only [qSnow, mem_insert, mem_singleton] at hq
+    rcases hq with rfl | rfl | rfl
+    · refine ⟨{0, 4}, by decide, ?_⟩
+      unfold IsShortFor DefinesEdge
+      set_option synthInstance.maxSize 4000 in decide +kernel
+    · refine ⟨{1, 5}, by decide, ?_⟩
+      unfold IsShortFor DefinesEdge
+      set_option synthInstance.maxSize 4000 in decide +kernel
+    · refine ⟨{2, 3}, by decide, ?_⟩
+      unfold IsShortFor DefinesEdge
+      set_option synthInstance.maxSize 4000 in decide +kernel
+  -- The cut returned has ratio above `4`: it is `{3,4,5} | {1,2,6}`.
+  obtain ⟨C, hC, hne, hb, hlt⟩ := observation7 maxCut hmc hε hε1 hrs
+  have h4 : 4 < edgeRatio qSnow C := by
+    have := (abs_lt.1 hlt).1
+    linarith
+  unfold edgeRatio at h4
+  rw [lt_div_iff₀ (by exact_mod_cast hb)] at h4
+  have hC' := (cuts_qSnow C).2.2 hne (by exact_mod_cast h4)
+  refine ⟨C, hC, hC', ?_⟩
+  rcases hC' with rfl | rfl <;> decide
+
 end Qmc.Examples
