@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
-public import Mathlib.Data.Nat.Lattice
+public import Mathlib.Order.Lattice.Nat
 
 /-!
 # The parsimony score of a character on a labelled graph
@@ -31,7 +31,7 @@ variable {W X : Type*} [Fintype W] [DecidableEq W] (G : SimpleGraph W) [Decidabl
 /-- The changes of the assignment of states `f`: the edges of `G` whose ends have different
 states. -/
 def changes (f : W → Bool) : ℕ :=
-  (G.edgeFinset.filter fun e => e.lift ⟨fun u v => f u != f v, fun u v => bne_comm⟩).card
+  (G.edgeFinset.filter fun e => e.lift ⟨fun u v => f u != f v, fun _ _ => bne_comm⟩).card
 
 /-- The assignment `f` of states to the vertices extends the character `χ` on the labels `φ`: it
 gives each labelled vertex with a state that state. -/
@@ -72,11 +72,13 @@ theorem mk_eq_of_changes_le_one {f : W → Bool} (h : G.changes f ≤ 1) {a b c 
   exact card_le_one.1 h _ (mem_filter.2 ⟨mem_edgeFinset.2 hab, by simpa using hf⟩) _
     (mem_filter.2 ⟨mem_edgeFinset.2 hcd, by simpa using hf'⟩)
 
+omit [DecidableEq W] in
 /-- An assignment that extends the character has at least as many changes as the score. -/
 theorem parsimonyScore_le {φ : X → W} {χ : X → Option Bool} {f : W → Bool}
     (hf : Extends φ χ f) : G.parsimonyScore φ χ ≤ G.changes f :=
   Nat.sInf_le ⟨f, hf, rfl⟩
 
+omit [DecidableEq W] in
 /-- When the labelling is injective, some assignment extends the character with exactly as many
 changes as the score. -/
 theorem exists_parsimonyScore {φ : X → W} (hφ : Function.Injective φ) (χ : X → Option Bool) :
