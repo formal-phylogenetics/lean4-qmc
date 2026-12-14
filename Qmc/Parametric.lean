@@ -292,6 +292,44 @@ theorem observation7 (maxCut : (V → V → ℝ) → Finset V)
       exact bisection_spec maxCut hmc hε hr (by norm_num) hrα ⟨_, rfl, hm, hmc _ (by norm_num)⟩
     · exact bisection_spec maxCut hmc hε hr (by linarith) hrα ⟨_, hfound, hne, hmc _ (by linarith)⟩
 
+/-- `obs:7`, at every precision: when the first MaxCut, at `α = 2`, returns a nonempty cut, the
+conclusion of Observation 7 holds for every `ε > 0`. Observation 7 can fail only when that cut is
+empty, which forces `ρ* = 2` (`Qmc.Examples.observation7_false`). The proof is that of
+`observation7`, whose only use of `ε < 1` is in that case. -/
+theorem observation7_of_isNonemptyCut (maxCut : (V → V → ℝ) → Finset V)
+    (hmc : ∀ α, 0 < α → IsMaxCut (weights Q α) (maxCut (weights Q α)))
+    (hfirst : IsNonemptyCut (maxCut (weights Q 2)))
+    {ε : ℝ} (hε : 0 < ε) {r : ℝ} (hr : ratioStar Q = some r) :
+    ∃ C, (pmc Q maxCut ε).1 = some C ∧ IsNonemptyCut C ∧ 0 < bad Q C ∧
+      |edgeRatio Q C - r| < ε := by
+  have hnp := not_hasPerfectCut_of_ratioStar hr
+  obtain ⟨Cs, hCs, hCsr⟩ := exists_isRatioOptimal_of_ratioStar hr
+  have hEg : goodEdgeCount Q = 4 * Q.card := goodEdgeCount_eq Q
+  have hF : ∀ α, 0 < α → ¬ IsNonemptyCut (maxCut (weights Q α)) → r ≤ α := fun α hα hne => by
+    rw [← hCsr]
+    exact edgeRatio_le_of_isMaxCut_of_not_isNonemptyCut hα (hmc α hα) hne hCs.2.1
+  obtain ⟨hsα, hinv, hstop⟩ := doubling_spec (fun α => maxCut (weights Q α)) (goodEdgeCount Q)
+    (found := none) (calls := 0) two_pos (Or.inl ⟨rfl, rfl⟩)
+  unfold pmc Model.parametricMaxCut
+  dsimp only
+  set s := Model.doubling (fun α => maxCut (weights Q α)) (goodEdgeCount Q) 2 none 0
+  split_ifs with hB
+  · rcases hinv with ⟨-, h2⟩ | ⟨-, hfound, hne⟩
+    · rw [h2, hEg] at hB
+      have hQ1 : (1 : ℝ) ≤ Q.card := by
+        exact_mod_cast (nonempty_of_sum_ne_zero hCs.2.1.ne').card_pos
+      linarith
+    · obtain ⟨hbad, hρ⟩ := bad_eq_one_and_edgeRatio_eq_of_isMaxCut hr (α := s.α / 2)
+        (by rw [hEg] at hB; linarith) (hmc _ (by linarith)) hne
+      exact ⟨_, hfound, hne, by rw [hbad]; exact one_pos, by rw [hρ, sub_self, abs_zero]; exact hε⟩
+  · have hrα := hF _ hsα (hstop (not_lt.1 hB))
+    rcases hinv with ⟨-, h2⟩ | ⟨-, hfound, hne⟩
+    · -- The doubling stopped at its first call, `α = 2`, at an empty cut: excluded.
+      have h := hstop (not_lt.1 hB)
+      rw [h2] at h
+      exact absurd hfirst h
+    · exact bisection_spec maxCut hmc hε hr (by linarith) hrα ⟨_, hfound, hne, hmc _ (by linarith)⟩
+
 /-- **Corollary 3** (`cor:3`). If the MaxCut at steps 2b and 6c returns the maximum cut in `G`, then
 it is invoked `O(log |Q|)` times for every search: at most
 `2 log₂ |Q| + log₂ (max 1 (1/ε)) + 6` times, which is `O(log |Q|)` for a fixed `ε`

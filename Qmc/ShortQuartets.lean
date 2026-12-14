@@ -389,4 +389,67 @@ theorem snow_obstacle :
   refine ⟨C, hC, hC', ?_⟩
   rcases hC' with rfl | rfl <;> decide
 
+/-- The linked system of quartet trees of Moan and Rusinko (Involve 9 (2016) 171-180): 12|35, 13|45
+and 14|56, which only the tree of Fig. 6a displays. -/
+def qLinked : Finset (QuartetTree (Fin 6)) :=
+  {quartetTree 0 1 2 4 (by decide), quartetTree 0 2 3 4 (by decide),
+    quartetTree 0 3 4 5 (by decide)}
+
+/-- The cuts of `G(Q)` for the quartet trees `qLinked`: with `g` good and `b` bad edges, `g ≤ 5b`; a
+bad edge in every nonempty cut; and a ratio above `4` only for `{1,2,4} | {3,5,6}`. -/
+theorem cuts_qLinked (S : Finset (Fin 6)) :
+    good qLinked S ≤ 5 * bad qLinked S ∧ (IsNonemptyCut S → 0 < bad qLinked S) ∧
+      (IsNonemptyCut S → 4 * bad qLinked S < good qLinked S → S = {0, 1, 3} ∨ S = {2, 4, 5}) := by
+  revert S
+  simp only [qLinked, IsNonemptyCut]
+  simp (disch := decide) only [good_triple, bad_triple, goodIn_quartetTree, badIn_quartetTree]
+  set_option synthInstance.maxSize 4000 in decide +kernel
+
+/-- The cut `{1,2,4} | {3,5,6}` of `G(Q)` for the quartet trees `qLinked` has ten good and two bad
+edges. -/
+theorem edges_qLinked : good qLinked {0, 1, 3} = 10 ∧ bad qLinked {0, 1, 3} = 2 := by
+  simp only [qLinked]
+  simp (disch := decide) only [good_triple, bad_triple, goodIn_quartetTree, badIn_quartetTree]
+  decide
+
+/-- The edge ratio misleads Parametric MaxCut on a consistent, definitive set of quartet trees:
+Moan and Rusinko's linked system 12|35, 13|45, 14|56, which the tree of Fig. 6a displays, has its
+only cut of largest edge ratio, `5`, at `{1,2,4} | {3,5,6}`, which is not a split of that tree (each of
+its splits has ratio `4`); Parametric MaxCut with an exact MaxCut and `0 < ε < 1` returns it. Moan and
+Rusinko report that QMC does not return a fully resolved tree on this system. -/
+theorem linked_obstacle :
+    (∀ q ∈ qLinked, Displays tree6a q) ∧ ratioStar qLinked = some 5 ∧
+      ({0, 1, 3} : Finset (Fin 6)) ∉ tree6a ∧
+      ∀ maxCut : (Fin 6 → Fin 6 → ℝ) → Finset (Fin 6),
+        (∀ α, 0 < α → IsMaxCut (weights qLinked α) (maxCut (weights qLinked α))) →
+        ∀ ε : ℝ, 0 < ε → ε < 1 → ∃ C, (pmc qLinked maxCut ε).1 = some C ∧
+          (C = {0, 1, 3} ∨ C = {2, 4, 5}) ∧ C ∉ tree6a := by
+  obtain ⟨g013, b013⟩ := edges_qLinked
+  have hnp : ¬ HasPerfectCut qLinked := fun ⟨S, hS, hp⟩ => ((cuts_qLinked S).2.1 hS).ne' hp
+  have h013 : IsNonemptyCut ({0, 1, 3} : Finset (Fin 6)) := by unfold IsNonemptyCut; decide
+  have hr : edgeRatio qLinked {0, 1, 3} = 5 := by
+    unfold edgeRatio
+    rw [g013, b013]
+    norm_num
+  have hopt : IsRatioOptimal qLinked {0, 1, 3} := ⟨h013, by rw [b013]; norm_num, fun S' _ hb' => by
+    rw [hr]
+    unfold edgeRatio
+    rw [div_le_iff₀ (by exact_mod_cast hb')]
+    exact_mod_cast (cuts_qLinked S').1⟩
+  have hrs : ratioStar qLinked = some 5 := by rw [ratioStar_eq_of_isRatioOptimal hnp hopt, hr]
+  refine ⟨?_, hrs, by decide, fun maxCut hmc ε hε hε1 => ?_⟩
+  · intro q hq
+    simp only [qLinked, mem_insert, mem_singleton] at hq
+    rcases hq with rfl | rfl | rfl <;> unfold Displays <;> decide
+  -- The cut returned has ratio above `4`: it is `{1,2,4} | {3,5,6}`.
+  obtain ⟨C, hC, hne, hb, hlt⟩ := observation7 maxCut hmc hε hε1 hrs
+  have h4 : 4 < edgeRatio qLinked C := by
+    have := (abs_lt.1 hlt).1
+    linarith
+  unfold edgeRatio at h4
+  rw [lt_div_iff₀ (by exact_mod_cast hb)] at h4
+  have hC' := (cuts_qLinked C).2.2 hne (by exact_mod_cast h4)
+  refine ⟨C, hC, hC', ?_⟩
+  rcases hC' with rfl | rfl <;> decide
+
 end Qmc.Examples
