@@ -33,6 +33,95 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 complements added. -/
 def splitTree (A : Finset (Finset V)) : Finset (Finset V) := starTree V ∪ A ∪ A.image compl
 
+/-! ### Computing with concrete trees and quartet trees -/
+
+/-- A family of sides on at least two taxa is an unrooted tree when its sides are nonempty and
+proper, it is closed under complement, it has the singletons, and its sides are pairwise
+compatible. -/
+theorem isUnrootedTree_of_laws {T : Finset (Finset V)} (h2 : 2 ≤ Fintype.card V)
+    (hne : ∀ A ∈ T, A.Nonempty ∧ Aᶜ.Nonempty ∧ Aᶜ ∈ T) (hs : ∀ x : V, {x} ∈ T)
+    (hc : ∀ A ∈ T, ∀ B ∈ T, A ⊆ B ∨ B ⊆ A ∨ Disjoint A B ∨ A ∪ B = univ) : IsUnrootedTree T :=
+  (isUnrootedTree_iff h2 T).2 ⟨fun A hA => (hne A hA).1, fun A hA => (hne A hA).2.1,
+    fun A hA => (hne A hA).2.2, hs, hc⟩
+
+/-- The good edges of `ab|cd` in the cut `S`: `|S ∩ {a,b}| |Sᶜ ∩ {c,d}| + |S ∩ {c,d}| |Sᶜ ∩ {a,b}|`. -/
+theorem goodIn_quartetTree (S : Finset V) {a b c d : V} (h : ({a, b, c, d} : Finset V).card = 4) :
+    goodIn (quartetTree a b c d h) S =
+      (S ∩ {a, b}).card * (Sᶜ ∩ {c, d}).card + (S ∩ {c, d}).card * (Sᶜ ∩ {a, b}).card := by
+  obtain ⟨-, hac, had, hbc, hbd, -⟩ := ne_of_card_four h
+  exact goodIn_eq_of_val (quartetTree_val a b c d h) (by simp [disjoint_left, hac, had, hbc, hbd]) S
+
+/-- The bad edges of `ab|cd` in the cut `S`: `|S ∩ {a,b}| |Sᶜ ∩ {a,b}| + |S ∩ {c,d}| |Sᶜ ∩ {c,d}|`. -/
+theorem badIn_quartetTree (S : Finset V) {a b c d : V} (h : ({a, b, c, d} : Finset V).card = 4) :
+    badIn (quartetTree a b c d h) S =
+      (S ∩ {a, b}).card * (Sᶜ ∩ {a, b}).card + (S ∩ {c, d}).card * (Sᶜ ∩ {c, d}).card := by
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  exact badIn_eq_of_val (quartetTree_val a b c d h) (card_pair hab) (card_pair hcd)
+    (by simp [disjoint_left, hac, had, hbc, hbd]) S
+
+/-- The good edges of a cut for two quartet trees. -/
+theorem good_pair {q r : QuartetTree V} (h : q ≠ r) (S : Finset V) :
+    good {q, r} S = goodIn q S + goodIn r S :=
+  sum_pair h
+
+/-- The bad edges of a cut for two quartet trees. -/
+theorem bad_pair {q r : QuartetTree V} (h : q ≠ r) (S : Finset V) :
+    bad {q, r} S = badIn q S + badIn r S :=
+  sum_pair h
+
+/-- The good edges of a cut for three quartet trees. -/
+theorem good_triple {p q r : QuartetTree V} (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r)
+    (S : Finset V) : good {p, q, r} S = goodIn p S + goodIn q S + goodIn r S := by
+  unfold good
+  rw [sum_insert (by simp [hpq, hpr]), sum_pair hqr, add_assoc]
+
+/-- The bad edges of a cut for three quartet trees. -/
+theorem bad_triple {p q r : QuartetTree V} (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r)
+    (S : Finset V) : bad {p, q, r} S = badIn p S + badIn q S + badIn r S := by
+  unfold bad
+  rw [sum_insert (by simp [hpq, hpr]), sum_pair hqr, add_assoc]
+
+/-- The good edge between `x` and `y` in `G(Q)` counts the quartet trees of `Q` that separate
+them. -/
+theorem goodEdge_qWeight (Q : Finset (QuartetTree V)) (x y : V) :
+    goodEdge (qWeight Q) x y =
+      ((Q.filter fun q => x ∈ q.taxa ∧ y ∈ q.taxa ∧ ∀ B ∈ q.val, ¬ (x ∈ B ∧ y ∈ B)).card : ℝ) := by
+  classical
+  unfold goodEdge qWeight
+  rw [card_filter, Nat.cast_sum, ← sum_filter_add_sum_filter_not univ (· ∈ Q)]
+  rw [filter_mem_eq_inter, univ_inter, sum_eq_zero (s := univ.filter (· ∉ Q)) fun q hq => by
+    simp [(mem_filter.1 hq).2], add_zero]
+  refine sum_congr rfl fun q hq => ?_
+  unfold Separated
+  split_ifs <;> simp_all
+
+/-- The bad edge between `x` and `y` in `G(Q)` counts the quartet trees of `Q` in which they form a
+cherry. -/
+theorem badEdge_qWeight (Q : Finset (QuartetTree V)) (x y : V) :
+    badEdge (qWeight Q) x y = ((Q.filter fun q => ({x, y} : Finset V) ∈ q.val).card : ℝ) := by
+  classical
+  unfold badEdge qWeight
+  rw [card_filter, Nat.cast_sum, ← sum_filter_add_sum_filter_not univ (· ∈ Q)]
+  rw [filter_mem_eq_inter, univ_inter, sum_eq_zero (s := univ.filter (· ∉ Q)) fun q hq => by
+    simp [(mem_filter.1 hq).2], add_zero]
+  refine sum_congr rfl fun q hq => ?_
+  split_ifs <;> simp_all
+
+/-- The weight of a cut of `G(Q)`: its good edges, less `α` times its bad edges. -/
+theorem cutWeight_weights_eq (Q : Finset (QuartetTree V)) (α : ℝ) (S : Finset V) :
+    cutWeight (weights Q α) S = (good Q S : ℝ) - α * bad Q S :=
+  cutWeight_weights Q α S
+
+/-- A cut of positive weight is a nonempty cut. -/
+theorem isNonemptyCut_of_pos {W : V → V → ℝ} {S : Finset V} (h : 0 < cutWeight W S) :
+    IsNonemptyCut S := by
+  refine ⟨ne_empty_iff_nonempty.1 fun hS => ?_, ne_empty_iff_nonempty.1 fun hS => ?_⟩
+  · rw [hS, cutWeight_empty] at h
+    exact lt_irrefl 0 h
+  · unfold cutWeight at h
+    rw [hS] at h
+    simp at h
+
 /-! ### Figs. 2, 4, 5 -/
 
 /-- The quartet trees of Figs. 2, 4 and 5: 12|34 and 13|45. -/
@@ -45,13 +134,17 @@ def tree2 : Finset (Finset (Fin 5)) := splitTree {{0, 1}, {0, 1, 2}}
 /-- `fig:2`: the tree of Fig. 2a is an unrooted tree on five taxa, and it satisfies the two quartet
 trees of Fig. 2b, which it induces. -/
 theorem fig2 : IsUnrootedTree tree2 ∧ ∀ q ∈ q4, Displays tree2 q := by
-  sorry
+  refine ⟨isUnrootedTree_of_laws (by simp) (by decide) (by decide) (by decide +kernel), ?_⟩
+  intro q hq
+  simp only [q4, mem_insert, mem_singleton] at hq
+  rcases hq with rfl | rfl <;> unfold Displays <;> decide
 
 /-- `s2.2:multi`: "between two nodes in `G(Q)` there can be good and bad edges simultaneously,
 originated from different quartets. For example, in Fig. 4 there are one good edge and one bad edge
 between nodes 1 and 3 originated from quartets ((1,2),(3,4)) and ((1,3),(4,5)), respectively." -/
 theorem fig4_multi : goodEdge (qWeight q4) 0 2 = 1 ∧ badEdge (qWeight q4) 0 2 = 1 := by
-  sorry
+  rw [goodEdge_qWeight, badEdge_qWeight]
+  constructor <;> exact_mod_cast (by decide)
 
 /-- `fig:4`: "A cut separating {1,2,5} from {3,4}, therefore, satisfies quartet ((1,2),(3,4)) but
 violates ((1,3),(4,5)), and hence contains six good and two bad edges." -/
@@ -59,12 +152,18 @@ theorem fig4_cut :
     Satisfies {0, 1, 4} (quartetTree 0 1 2 3 (by decide)) ∧
       Violates {0, 1, 4} (quartetTree 0 2 3 4 (by decide)) ∧
       good q4 {0, 1, 4} = 6 ∧ bad q4 {0, 1, 4} = 2 := by
-  sorry
+  refine ⟨by unfold Satisfies; decide, by unfold Violates; decide, ?_, ?_⟩
+  · rw [q4, good_pair, goodIn_quartetTree, goodIn_quartetTree] <;> decide
+  · rw [q4, bad_pair, badIn_quartetTree, badIn_quartetTree] <;> decide
 
 /-- `obs:4:ex`: "in Fig. 4, the cut ({1}, V ∖ {1}) has two bad and four good edges, the cut
 ({2}, V ∖ {2}) has one bad and two good edges". -/
 theorem fig4_singletons : good q4 {0} = 4 ∧ bad q4 {0} = 2 ∧ good q4 {1} = 2 ∧ bad q4 {1} = 1 := by
-  sorry
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [q4, good_pair, goodIn_quartetTree, goodIn_quartetTree] <;> decide
+  · rw [q4, bad_pair, badIn_quartetTree, badIn_quartetTree] <;> decide
+  · rw [q4, good_pair, goodIn_quartetTree, goodIn_quartetTree] <;> decide
+  · rw [q4, bad_pair, badIn_quartetTree, badIn_quartetTree] <;> decide
 
 /-- `fig:5`: "points 1 and 2 are positioned nearby as well as points 4 and 5 as they are separated by
 bad edges only", and "the hyperplane separates {1,2,3} from {4,5} which is indeed a split in the tree
@@ -72,7 +171,8 @@ induced by these two quartet trees (see Fig. 2)". -/
 theorem fig5 :
     goodEdge (qWeight q4) 0 1 = 0 ∧ badEdge (qWeight q4) 0 1 = 1 ∧
       goodEdge (qWeight q4) 3 4 = 0 ∧ badEdge (qWeight q4) 3 4 = 1 ∧ ({0, 1, 2} : Finset (Fin 5)) ∈ tree2 := by
-  sorry
+  simp only [goodEdge_qWeight, badEdge_qWeight]
+  refine ⟨?_, ?_, ?_, ?_, by decide⟩ <;> exact_mod_cast (by decide)
 
 /-! ### Figs. 6-8 -/
 
@@ -116,13 +216,101 @@ theorem fig6 :
       ({0, 1} : Finset (Fin 6)) ∈ tree6a ∧ ({0, 1, 2, 3} : Finset (Fin 6)) ∈ tree6a ∧
       Satisfies {0, 1} (quartetTree 0 1 2 3 (by decide)) ∧
       Satisfies {2, 3} (quartetTree 2 3 4 5 (by decide)) := by
-  sorry
+  have h : naiveTree q6 split6 = splitTree {{0, 1}, {2, 3}, {4, 5}} := by decide
+  refine ⟨h, by rw [h]; decide, by decide, by decide, ?_, by decide, by decide,
+    by unfold Satisfies; decide, by unfold Satisfies; decide⟩
+  rw [h]
+  unfold Displays
+  decide
+
+/-- The tree of Fig. 6a is an unrooted tree. -/
+theorem isUnrootedTree_tree6a : IsUnrootedTree tree6a :=
+  isUnrootedTree_of_laws (by simp) (by decide) (by decide) (by decide +kernel)
+
+/-- The tree of Fig. 6a displays 12|34, 13|45 and 34|56. -/
+theorem displays_tree6a : ∀ q ∈ q6, Displays tree6a q := by
+  intro q hq
+  simp only [q6, mem_insert, mem_singleton] at hq
+  rcases hq with rfl | rfl | rfl <;> unfold Displays <;> decide
+
+/-- The sides of a tree that meet 12|34, 13|45 and 34|56 in a cherry, if pairwise compatible, are
+sides of the three internal splits of the tree of Fig. 6a. -/
+theorem forced_sides_tree6a :
+    ∀ A₁ ∈ (univ.filter fun A : Finset (Fin 6) =>
+        A ∩ {0, 1, 2, 3} ∈ ({{0, 1}, {2, 3}} : Finset (Finset (Fin 6)))),
+      ∀ A₂ ∈ (univ.filter fun A : Finset (Fin 6) =>
+        A ∩ {0, 2, 3, 4} ∈ ({{0, 2}, {3, 4}} : Finset (Finset (Fin 6)))),
+      ∀ A₃ ∈ (univ.filter fun A : Finset (Fin 6) =>
+        A ∩ {2, 3, 4, 5} ∈ ({{2, 3}, {4, 5}} : Finset (Finset (Fin 6)))),
+      (A₁ ⊆ A₂ ∨ A₂ ⊆ A₁ ∨ Disjoint A₁ A₂ ∨ A₁ ∪ A₂ = univ) →
+      (A₁ ⊆ A₃ ∨ A₃ ⊆ A₁ ∨ Disjoint A₁ A₃ ∨ A₁ ∪ A₃ = univ) →
+      (A₂ ⊆ A₃ ∨ A₃ ⊆ A₂ ∨ Disjoint A₂ A₃ ∨ A₂ ∪ A₃ = univ) →
+      A₁ ∈ ({{0, 1}, {0, 1}ᶜ} : Finset (Finset (Fin 6))) ∧
+        A₂ ∈ ({{0, 1, 2}, {0, 1, 2}ᶜ} : Finset (Finset (Fin 6))) ∧
+        A₃ ∈ ({{4, 5}, {4, 5}ᶜ} : Finset (Finset (Fin 6))) := by
+  decide +kernel
+
+/-- A nonempty proper side compatible with the three internal splits of the tree of Fig. 6a is a side
+of that tree. -/
+theorem mem_tree6a_of_compatible :
+    ∀ B : Finset (Fin 6), ∀ A₁ ∈ ({{0, 1}, {0, 1}ᶜ} : Finset (Finset (Fin 6))),
+      ∀ A₂ ∈ ({{0, 1, 2}, {0, 1, 2}ᶜ} : Finset (Finset (Fin 6))),
+      ∀ A₃ ∈ ({{4, 5}, {4, 5}ᶜ} : Finset (Finset (Fin 6))),
+      B.Nonempty → Bᶜ.Nonempty →
+      (B ⊆ A₁ ∨ A₁ ⊆ B ∨ Disjoint B A₁ ∨ B ∪ A₁ = univ) →
+      (B ⊆ A₂ ∨ A₂ ⊆ B ∨ Disjoint B A₂ ∨ B ∪ A₂ = univ) →
+      (B ⊆ A₃ ∨ A₃ ⊆ B ∨ Disjoint B A₃ ∨ B ∪ A₃ = univ) → B ∈ tree6a := by
+  set_option synthInstance.maxSize 2000 in decide +kernel
+
+/-- The sides of the tree of Fig. 6a: those of its pendant edges and of its three internal
+splits. -/
+theorem mem_tree6a_cases :
+    ∀ B ∈ tree6a, (∃ x, B = {x} ∨ B = {x}ᶜ) ∨
+      B ∈ ({{0, 1}, {0, 1}ᶜ} : Finset (Finset (Fin 6))) ∨
+      B ∈ ({{0, 1, 2}, {0, 1, 2}ᶜ} : Finset (Finset (Fin 6))) ∨
+      B ∈ ({{4, 5}, {4, 5}ᶜ} : Finset (Finset (Fin 6))) := by
+  decide +kernel
 
 /-- The tree of Fig. 6a is the only unrooted tree on six taxa that satisfies the three quartet trees
 12|34, 13|45 and 34|56. -/
 theorem eq_tree6a {T : Finset (Finset (Fin 6))} (hT : IsUnrootedTree T)
     (hd : ∀ q ∈ q6, Displays T q) : T = tree6a := by
-  sorry
+  have hS := (isUnrootedTree_iff (by simp) T).1 hT
+  obtain ⟨A₁, hA₁, h₁⟩ := hd (quartetTree 0 1 2 3 (by decide)) (by simp [q6])
+  obtain ⟨A₂, hA₂, h₂⟩ := hd (quartetTree 0 2 3 4 (by decide)) (by simp [q6])
+  obtain ⟨A₃, hA₃, h₃⟩ := hd (quartetTree 2 3 4 5 (by decide)) (by simp [q6])
+  rw [quartetTree_taxa, quartetTree_val] at h₁ h₂ h₃
+  obtain ⟨e₁, e₂, e₃⟩ := forced_sides_tree6a A₁ (mem_filter.2 ⟨mem_univ _, h₁⟩)
+    A₂ (mem_filter.2 ⟨mem_univ _, h₂⟩) A₃ (mem_filter.2 ⟨mem_univ _, h₃⟩)
+    (hS.compatible A₁ hA₁ A₂ hA₂) (hS.compatible A₁ hA₁ A₃ hA₃) (hS.compatible A₂ hA₂ A₃ hA₃)
+  -- Both sides of each forced split are sides of `T`.
+  have both : ∀ A ∈ T, ∀ P : Finset (Fin 6), A ∈ ({P, Pᶜ} : Finset (Finset (Fin 6))) →
+      P ∈ T ∧ Pᶜ ∈ T := by
+    intro A hA P hP
+    rcases mem_insert.1 hP with rfl | hP
+    · exact ⟨hA, hS.compl_mem _ hA⟩
+    · rw [mem_singleton.1 hP] at hA
+      exact ⟨by simpa using hS.compl_mem _ hA, hA⟩
+  ext B
+  constructor
+  · intro hB
+    exact mem_tree6a_of_compatible B A₁ e₁ A₂ e₂ A₃ e₃ (hS.nonempty B hB) (hS.compl_nonempty B hB)
+      (hS.compatible B hB A₁ hA₁) (hS.compatible B hB A₂ hA₂) (hS.compatible B hB A₃ hA₃)
+  · intro hB
+    have pair : ∀ A ∈ T, ∀ P : Finset (Fin 6), A ∈ ({P, Pᶜ} : Finset (Finset (Fin 6))) →
+        B ∈ ({P, Pᶜ} : Finset (Finset (Fin 6))) → B ∈ T := by
+      intro A hA P hP hBP
+      obtain ⟨h, h'⟩ := both A hA P hP
+      rcases mem_insert.1 hBP with rfl | hBP
+      · exact h
+      · rw [mem_singleton.1 hBP]
+        exact h'
+    rcases mem_tree6a_cases B hB with ⟨x, rfl | rfl⟩ | h | h | h
+    · exact hS.singleton_mem x
+    · exact hS.compl_mem _ (hS.singleton_mem x)
+    · exact pair A₁ hA₁ _ e₁ h
+    · exact pair A₂ hA₂ _ e₂ h
+    · exact pair A₃ hA₃ _ e₃ h
 
 /-- `s2.5:fig8`: the first split of Fig. 8, `{1,2} | {3,4,5,6}`, the one that misleads the naive
 algorithm, is consistent with the quartet trees; it satisfies 12|34, and passes 13|45 to the
@@ -130,7 +318,8 @@ subproblem on `{3,4,5,6}` as `((x,3),(4,5))`. -/
 theorem fig8_first_split :
     SplitConsistent q6 {0, 1} ∧ Satisfies {0, 1} (quartetTree 0 1 2 3 (by decide)) ∧
       Defers {0, 1} (quartetTree 0 2 3 4 (by decide)) := by
-  sorry
+  exact ⟨⟨by decide, by decide, tree6a, isUnrootedTree_tree6a, by decide, displays_tree6a⟩,
+    by unfold Satisfies; decide, by unfold Defers; decide⟩
 
 /-- `fig:7`: "The two subtrees are joined by removing the two artificial nodes and connecting their
 corresponding two pendant edges": the tree `((1,2),(3,x₁))` on `{1,2,3}` with `x₁`, and the tree
@@ -140,7 +329,7 @@ theorem fig7 :
     conquer ({0, 1, 2} : Finset (Fin 6))
         (splitTree {{some ⟨0, by decide⟩, some ⟨1, by decide⟩}})
         (splitTree {{some ⟨3, by decide⟩, none}}) = tree6a := by
-  sorry
+  decide
 
 /-- `s2.5:fig8`: Fig. 8a. After the split `{1,2} | {3,4,5,6}`, the subproblem on `{1,2}` (with its
 artificial taxon `x`) receives no quartet tree, and the one on `{3,4,5,6}` (with `x`) receives
@@ -160,7 +349,21 @@ theorem fig8_subproblems :
         (quartetTree (some ⟨2, by decide⟩) (some ⟨3, by decide⟩) (some ⟨4, by decide⟩)
           (some ⟨5, by decide⟩) (by decide) :
           QuartetTree (Option (({0, 1} : Finset (Fin 6))ᶜ : Finset (Fin 6)))) := by
-  sorry
+  classical
+  refine ⟨?_, ?_, by unfold Defers; decide, by unfold Satisfies; decide⟩
+  · refine eq_empty_of_forall_notMem fun r hr => ?_
+    obtain ⟨q, hq, h1, -⟩ := (mem_filter.1 hr).2
+    simp only [q6, mem_insert, mem_singleton] at hq
+    rcases hq with rfl | rfl | rfl <;> revert h1 <;> decide
+  · ext r
+    simp only [subQuartets, mem_filter, mem_univ, true_and, q6, mem_insert, mem_singleton,
+      or_and_right, exists_or, exists_eq_left, IsLift]
+    constructor
+    · rintro (⟨hc, -⟩ | ⟨-, h⟩ | ⟨-, h⟩)
+      · exact absurd hc (by decide)
+      · exact Or.inl (Subtype.ext (h.trans (by decide)))
+      · exact Or.inr (Subtype.ext (h.trans (by decide)))
+    · rintro (rfl | rfl) <;> decide
 
 /-- `s2.5:fig8`: "We illustrate how the algorithm handles the same set of quartets and the same
 problematic order of splits": QMC, with a divide step that returns at every step a split consistent
@@ -168,7 +371,11 @@ with the quartets of that step (the first being `{1,2} | {3,4,5,6}`), returns th
 Fig. 6a. -/
 theorem fig8 (divide : Divide) (hfirst : divide q6 = some {0, 1})
     (hsteps : EveryStep divide SplitConsistent (Fin 6) q6) : qmc divide q6 = some tree6a := by
-  sorry
+  -- The first split plays no role: every run with consistent splits returns the same tree.
+  clear hfirst
+  obtain ⟨T, hT, hTu, hTd⟩ :=
+    claim_divide divide ⟨tree6a, isUnrootedTree_tree6a, displays_tree6a⟩ hsteps
+  rw [hT, eq_tree6a hTu hTd]
 
 /-! ### The gap in the proof of the Claim -/
 
@@ -186,7 +393,16 @@ theorem claim_base_case_gap :
       (∀ q ∈ qGap, Displays (splitTree {({0, 1, 4} : Finset (Fin 5))}) q) ∧
       internalSides (splitTree {({0, 1, 4} : Finset (Fin 5))}) = {{0, 1, 4}, {2, 3}} ∧
       SplitConsistent qGap {0, 1} ∧ Defers {0, 1} (quartetTree 0 4 2 3 (by decide)) := by
-  sorry
+  have hd : ∀ T : Finset (Finset (Fin 5)), ({0, 1, 4} : Finset (Fin 5)) ∈ T → ∀ q ∈ qGap, Displays T q := by
+    intro T hT q hq
+    simp only [qGap, mem_insert, mem_singleton] at hq
+    rcases hq with rfl | rfl
+    · exact ⟨{0, 1, 4}, hT, by decide⟩
+    · exact ⟨{0, 1, 4}, hT, by decide⟩
+  refine ⟨isUnrootedTree_of_laws (by simp) (by decide) (by decide) (by decide +kernel),
+    hd _ (by decide), by decide, ⟨by decide, by decide, splitTree {{0, 1}, {0, 1, 4}},
+      isUnrootedTree_of_laws (by simp) (by decide) (by decide) (by decide +kernel), by decide,
+      hd _ (by decide)⟩, by unfold Defers; decide⟩
 
 /-! ### Parametric MaxCut: Observation 7 for `ε ≥ 1`, and step 3 -/
 
@@ -204,7 +420,13 @@ def emptyFirstMaxCut {U : Type*} [Fintype U] [DecidableEq U] (W : U → U → �
 /-- `emptyFirstMaxCut` returns a maximum cut. -/
 theorem isMaxCut_emptyFirstMaxCut {U : Type*} [Fintype U] [DecidableEq U] (W : U → U → ℝ) :
     IsMaxCut W (emptyFirstMaxCut W) := by
-  sorry
+  unfold emptyFirstMaxCut
+  split_ifs with h
+  · intro S'
+    rw [cutWeight_empty]
+    exact h S'
+  · exact fun S' =>
+      (univ.exists_max_image (cutWeight W) univ_nonempty).choose_spec.2 S' (mem_univ _)
 
 /-- `obs:7:false`: Observation 7 fails for `ε ≥ 1`. On the three quartet trees on four taxa every cut
 has ratio 2, so that `ρ* = 2`, and at `α = 2` every cut weighs `0`: an exact MaxCut may return the
