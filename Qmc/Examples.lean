@@ -372,7 +372,7 @@ Fig. 6a. -/
 theorem fig8 (divide : Divide) (hfirst : divide q6 = some {0, 1})
     (hsteps : EveryStep divide SplitConsistent (Fin 6) q6) : qmc divide q6 = some tree6a := by
   -- The first split plays no role: every run with consistent splits returns the same tree.
-  clear hfirst
+  have _ := hfirst
   obtain ⟨T, hT, hTu, hTd⟩ :=
     claim_divide divide ⟨tree6a, isUnrootedTree_tree6a, displays_tree6a⟩ hsteps
   rw [hT, eq_tree6a hTu hTd]
@@ -434,7 +434,46 @@ empty cut. Then `b_u = 2`, `b_l = 1`, step 6 never runs for `ε ≥ 1`, and no c
 theorem observation7_false :
     ratioStar q3 = some 2 ∧ (∀ W : Fin 4 → Fin 4 → ℝ, IsMaxCut W (emptyFirstMaxCut W)) ∧
       ∀ ε : ℝ, 1 ≤ ε → (pmc q3 emptyFirstMaxCut ε).1 = none := by
-  sorry
+  -- Every cut has twice as many good edges as bad ones, and every nonempty cut has a bad edge.
+  have hgb : ∀ S : Finset (Fin 4), good q3 S = 2 * bad q3 S := by
+    simp only [q3]
+    simp (disch := decide) only [good_triple, bad_triple, goodIn_quartetTree, badIn_quartetTree]
+    decide
+  have hpos : ∀ S : Finset (Fin 4), IsNonemptyCut S → 0 < bad q3 S := by
+    simp only [q3, IsNonemptyCut]
+    simp (disch := decide) only [bad_triple, badIn_quartetTree]
+    decide
+  have hnp : ¬ HasPerfectCut q3 := fun ⟨S, hS, hp⟩ => (hpos S hS).ne' hp
+  have hr : ∀ S, 0 < bad q3 S → edgeRatio q3 S = 2 := by
+    intro S hS
+    have : (bad q3 S : ℝ) ≠ 0 := by exact_mod_cast hS.ne'
+    unfold edgeRatio
+    rw [hgb S]
+    push_cast
+    field_simp
+  have h0 : IsNonemptyCut ({0} : Finset (Fin 4)) := by unfold IsNonemptyCut; decide
+  have hopt : IsRatioOptimal q3 {0} :=
+    ⟨h0, hpos _ h0, fun S' hS' hb => by rw [hr S' hb, hr _ (hpos _ h0)]⟩
+  refine ⟨by rw [ratioStar_eq_of_isRatioOptimal hnp hopt, hr _ (hpos _ h0)],
+    isMaxCut_emptyFirstMaxCut, ?_⟩
+  intro ε hε
+  have hEg : goodEdgeCount q3 = 12 := by
+    rw [goodEdgeCount_eq, show q3.card = 3 by decide]
+    norm_num
+  have hmc : emptyFirstMaxCut (weights q3 2) = ∅ := by
+    unfold emptyFirstMaxCut
+    rw [ite_eq_left]
+    intro S
+    rw [cutWeight_weights_eq, hgb S]
+    push_cast
+    ring_nf
+    exact le_refl _
+  -- The doubling stops at `α = 2` with no cut found, and the bisection of `[1, 2]` does not run.
+  have hempty : ¬ Model.IsNonemptyCut (∅ : Finset (Fin 4)) := by simp [Model.IsNonemptyCut]
+  unfold pmc Model.parametricMaxCut
+  rw [hEg, Model.doubling, dite_eq_left (by norm_num), hmc, ite_eq_right hempty]
+  dsimp only
+  rw [ite_eq_right (by norm_num), Model.bisection, dite_eq_right (by intro h; linarith [h.2])]
 
 /-- The quartet trees `ab|cd`, `ab|ce`, `ac|de`. -/
 def q5 : Finset (QuartetTree (Fin 5)) :=
@@ -453,6 +492,63 @@ theorem step3_not_perfect :
         (∀ α, 0 < α → IsMaxCut (weights q5 α) (maxCut (weights q5 α))) → ∀ ε : ℝ,
         (Model.doubling (fun α => maxCut (weights q5 α)) (goodEdgeCount q5) 2 none 0).α = 16 ∧
         ∃ C, (pmc q5 maxCut ε).1 = some C ∧ 0 < bad q5 C := by
-  sorry
+  -- Every nonempty cut has a bad edge, and a ratio at most that of `{0,1}`.
+  have hpos : ∀ S : Finset (Fin 5), IsNonemptyCut S → 0 < bad q5 S := by
+    simp only [q5, IsNonemptyCut]
+    simp (disch := decide) only [bad_triple, badIn_quartetTree]
+    decide
+  have hle : ∀ S : Finset (Fin 5), good q5 S ≤ 10 * bad q5 S := by
+    simp only [q5]
+    simp (disch := decide) only [good_triple, bad_triple, goodIn_quartetTree, badIn_quartetTree]
+    decide
+  have hg : good q5 {0, 1} = 10 := by
+    simp only [q5]
+    simp (disch := decide) only [good_triple, goodIn_quartetTree]
+    decide
+  have hb : bad q5 {0, 1} = 1 := by
+    simp only [q5]
+    simp (disch := decide) only [bad_triple, badIn_quartetTree]
+    decide
+  have hnp : ¬ HasPerfectCut q5 := fun ⟨S, hS, hp⟩ => (hpos S hS).ne' hp
+  have h01 : IsNonemptyCut ({0, 1} : Finset (Fin 5)) := by unfold IsNonemptyCut; decide
+  have hr01 : edgeRatio q5 {0, 1} = 10 := by
+    unfold edgeRatio
+    rw [hg, hb]
+    norm_num
+  have hopt : IsRatioOptimal q5 {0, 1} := ⟨h01, by rw [hb]; norm_num, fun S' _ hb' => by
+    rw [hr01]
+    unfold edgeRatio
+    rw [div_le_iff₀ (by exact_mod_cast hb')]
+    exact_mod_cast hle S'⟩
+  have hEg : goodEdgeCount q5 = 12 := by
+    rw [goodEdgeCount_eq, show q5.card = 3 by decide]
+    norm_num
+  refine ⟨hnp, by rw [ratioStar_eq_of_isRatioOptimal hnp hopt, hr01], hEg, ?_⟩
+  intro maxCut hmc ε
+  -- Below `α = 10` the cut `{0,1}` weighs `10 - α > 0`: the maximum cut is nonempty.
+  have hne : ∀ α : ℝ, 0 < α → α < 10 → Model.IsNonemptyCut (maxCut (weights q5 α)) := by
+    intro α hα hα10
+    apply isNonemptyCut_of_pos (W := weights q5 α)
+    refine lt_of_lt_of_le ?_ (hmc α hα {0, 1})
+    rw [cutWeight_weights_eq, hg, hb]
+    push_cast
+    linarith
+  have hd : Model.doubling (fun α => maxCut (weights q5 α)) (goodEdgeCount q5) 2 none 0 =
+      ⟨16, some (maxCut (weights q5 8)), 3⟩ := by
+    rw [hEg, Model.doubling, dite_eq_left (by norm_num),
+      ite_eq_left (hne 2 (by norm_num) (by norm_num))]
+    norm_num only
+    rw [Model.doubling, dite_eq_left (by norm_num),
+      ite_eq_left (hne 4 (by norm_num) (by norm_num))]
+    norm_num only
+    rw [Model.doubling, dite_eq_left (by norm_num),
+      ite_eq_left (hne 8 (by norm_num) (by norm_num))]
+    norm_num only
+    rw [Model.doubling, dite_eq_right (by norm_num)]
+  refine ⟨by rw [hd], maxCut (weights q5 8), ?_, hpos _ (hne 8 (by norm_num) (by norm_num))⟩
+  unfold pmc Model.parametricMaxCut
+  rw [hd]
+  dsimp only
+  rw [ite_eq_left (by rw [hEg]; norm_num)]
 
 end Qmc.Examples
