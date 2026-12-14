@@ -134,7 +134,7 @@ theorem objective_eq_edgeRatio (α : ℝ) {S : Finset V} (hS : 0 < bad Q S) :
 /-- **Observation 2** (`obs:2`). Let `α > 0` be the weight ratio parameter and assume there is a cut
 `C'` with `ρ(C') > α`. Then the maximum cut `C^m` (in the weighted graph `G`) satisfies
 `w(C^m) > w(C_∅)`. -/
-theorem observation2 {α : ℝ} (hα : 0 < α) {S' : Finset V} (hS' : 0 < bad Q S')
+theorem observation2 {α : ℝ} (_hα : 0 < α) {S' : Finset V} (hS' : 0 < bad Q S')
     (hρ : α < edgeRatio Q S') {S : Finset V} (hS : IsMaxCut (weights Q α) S) :
     cutWeight (weights Q α) ∅ < cutWeight (weights Q α) S := by
   -- `w(C') = (ρ(C') - α) |E_b ∩ E_C'| > 0 = w(C_∅)`, and the maximum cut weighs at least `w(C')`.
@@ -163,6 +163,7 @@ theorem two_le_card_of_isNonemptyCut {S : Finset V} (hS : IsNonemptyCut S) :
 theorem isNonemptyCut_singleton (h2 : 2 ≤ Fintype.card V) (v : V) : IsNonemptyCut ({v} : Finset V) :=
   ⟨singleton_nonempty v, card_pos.1 (by rw [card_compl, card_singleton]; omega)⟩
 
+omit [Fintype V] in
 /-- The cut of the taxon `v` defers the quartet trees with `v` and leaves the others unaffected:
 it satisfies and violates none. -/
 theorem singleton_cases (v : V) (q : QuartetTree V) :

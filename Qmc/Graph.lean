@@ -69,6 +69,7 @@ def good (Q : Finset (QuartetTree V)) (S : Finset V) : ℕ := ∑ q ∈ Q, goodI
 /-- The number of bad edges of `G(Q)` in the cut `S`, `|E_b ∩ E_C|`. -/
 def bad (Q : Finset (QuartetTree V)) (S : Finset V) : ℕ := ∑ q ∈ Q, badIn q S
 
+omit [Fintype V] in
 /-- Separation in a quartet tree is symmetric. -/
 theorem separated_comm {q : QuartetTree V} {x y : V} : Separated q x y ↔ Separated q y x := by
   unfold Separated
@@ -80,10 +81,10 @@ theorem goodIn_compl (q : QuartetTree V) (S : Finset V) : goodIn q Sᶜ = goodIn
   rw [compl_compl]
   refine card_nbij' Prod.swap Prod.swap ?_ ?_ (fun _ _ => rfl) (fun _ _ => rfl)
   · intro p hp
-    simp only [coe_filter, mem_product, Set.mem_setOf_eq] at hp ⊢
+    simp only [coe_filter, mem_product, Set.mem_ofPred_eq] at hp ⊢
     exact ⟨⟨hp.1.2, hp.1.1⟩, separated_comm.1 hp.2⟩
   · intro p hp
-    simp only [coe_filter, mem_product, Set.mem_setOf_eq] at hp ⊢
+    simp only [coe_filter, mem_product, Set.mem_ofPred_eq] at hp ⊢
     exact ⟨⟨hp.1.2, hp.1.1⟩, separated_comm.1 hp.2⟩
 
 /-- A quartet tree's bad edges in the cut `Sᶜ` are those in `S`. -/
@@ -92,10 +93,10 @@ theorem badIn_compl (q : QuartetTree V) (S : Finset V) : badIn q Sᶜ = badIn q 
   rw [compl_compl]
   refine card_nbij' Prod.swap Prod.swap ?_ ?_ (fun _ _ => rfl) (fun _ _ => rfl)
   · intro p hp
-    simp only [coe_filter, mem_product, Set.mem_setOf_eq] at hp ⊢
+    simp only [coe_filter, mem_product, Set.mem_ofPred_eq] at hp ⊢
     exact ⟨⟨hp.1.2, hp.1.1⟩, by rw [pair_comm]; exact hp.2⟩
   · intro p hp
-    simp only [coe_filter, mem_product, Set.mem_setOf_eq] at hp ⊢
+    simp only [coe_filter, mem_product, Set.mem_ofPred_eq] at hp ⊢
     exact ⟨⟨hp.1.2, hp.1.1⟩, by rw [pair_comm]; exact hp.2⟩
 
 /-- `def:GQ`: the good edges of `G(Q)` in a cut are those of the quartet graph of `qWeight Q`. -/
@@ -171,12 +172,14 @@ def IsUnaffectedBy (S : Finset V) (q : QuartetTree V) : Prop :=
 
 /-! ### The edges of one quartet tree in a cut -/
 
+omit [Fintype V] in
 /-- The taxa of a quartet tree with cherries `B` and `C` are `B ∪ C`. -/
 theorem taxa_eq_of_val {q : QuartetTree V} {B C : Finset V} (hq : q.val = {B, C}) :
     q.taxa = B ∪ C := by
   unfold QuartetTree.taxa
   rw [hq, sup_insert, sup_singleton, id, id]
 
+omit [Fintype V] in
 /-- Two taxa are separated in a quartet tree exactly when they are in different cherries. -/
 theorem separated_iff_of_val {q : QuartetTree V} {B C : Finset V} (hq : q.val = {B, C})
     (hBC : Disjoint B C) {x y : V} :
@@ -252,6 +255,7 @@ theorem card_inter_add_card_compl_inter (S D : Finset V) :
   ext x
   by_cases hx : x ∈ S <;> simp [hx]
 
+omit [Fintype V] in
 /-- The four cases, read on the numbers `|S ∩ B|` and `|S ∩ C|` of taxa of the two cherries in
 `S`. -/
 theorem cases_of_val {q : QuartetTree V} {B C : Finset V} (hq : q.val = {B, C}) (hB : B.card = 2)
@@ -330,6 +334,7 @@ theorem cases_of_val {q : QuartetTree V} {B C : Finset V} (hq : q.val = {B, C}) 
   · show (S ∩ q.taxa).card = 0 ∨ (S ∩ q.taxa).card = 4 ↔ _
     rw [hcard]
 
+omit [Fintype V] in
 /-- The taxa of a pair in a set. -/
 theorem card_inter_pair (S : Finset V) {a b : V} (hab : a ≠ b) :
     (S ∩ {a, b}).card = (if a ∈ S then 1 else 0) + (if b ∈ S then 1 else 0) := by
@@ -395,6 +400,7 @@ theorem isUnaffectedBy_quartetTree_iff (S : Finset V) {a b c d : V}
     IsUnaffectedBy S (quartetTree a b c d h) ↔ Unaffected S a b c d := by
   exact (cases_quartetTree_mem S h).2.2.2
 
+omit [Fintype V] in
 /-- `def:cases`: a quartet tree is in exactly one of the four cases. -/
 theorem cases_quartetTree (S : Finset V) (q : QuartetTree V) :
     (Satisfies S q ∨ Violates S q ∨ Defers S q ∨ IsUnaffectedBy S q) ∧
@@ -484,10 +490,10 @@ theorem goodIn_eq_ite (S : Finset V) (q : QuartetTree V) :
   obtain ⟨hcov, h1, h2, h3, h4, h5, h6⟩ := cases_quartetTree S q
   obtain ⟨hs, hd, hv⟩ := observation1 S q
   rcases hcov with h | h | h | h
-  · rw [if_pos h, if_neg fun h' => h2 ⟨h, h'⟩, if_neg fun h' => h1 ⟨h, h'⟩, (hs h).1]
-  · rw [if_neg fun h' => h1 ⟨h', h⟩, if_neg fun h' => h4 ⟨h, h'⟩, if_pos h, (hv h).1]
-  · rw [if_neg fun h' => h2 ⟨h', h⟩, if_pos h, if_neg fun h' => h4 ⟨h', h⟩, (hd h).1]
-  · rw [if_neg fun h' => h3 ⟨h', h⟩, if_neg fun h' => h6 ⟨h', h⟩, if_neg fun h' => h5 ⟨h', h⟩,
+  · rw [ite_eq_left h, ite_eq_right fun h' => h2 ⟨h, h'⟩, ite_eq_right fun h' => h1 ⟨h, h'⟩, (hs h).1]
+  · rw [ite_eq_right fun h' => h1 ⟨h', h⟩, ite_eq_right fun h' => h4 ⟨h, h'⟩, ite_eq_left h, (hv h).1]
+  · rw [ite_eq_right fun h' => h2 ⟨h', h⟩, ite_eq_left h, ite_eq_right fun h' => h4 ⟨h', h⟩, (hd h).1]
+  · rw [ite_eq_right fun h' => h3 ⟨h', h⟩, ite_eq_right fun h' => h6 ⟨h', h⟩, ite_eq_right fun h' => h5 ⟨h', h⟩,
       (goodIn_badIn_of_isUnaffectedBy h).1]
 
 /-- The bad edges of one quartet tree in a cut, case by case (Observation 1). -/
@@ -496,10 +502,10 @@ theorem badIn_eq_ite (S : Finset V) (q : QuartetTree V) :
   obtain ⟨hcov, h1, h2, h3, h4, h5, h6⟩ := cases_quartetTree S q
   obtain ⟨hs, hd, hv⟩ := observation1 S q
   rcases hcov with h | h | h | h
-  · rw [if_neg fun h' => h2 ⟨h, h'⟩, if_neg fun h' => h1 ⟨h, h'⟩, (hs h).2]
-  · rw [if_neg fun h' => h4 ⟨h, h'⟩, if_pos h, (hv h).2]
-  · rw [if_pos h, if_neg fun h' => h4 ⟨h', h⟩, (hd h).2]
-  · rw [if_neg fun h' => h6 ⟨h', h⟩, if_neg fun h' => h5 ⟨h', h⟩,
+  · rw [ite_eq_right fun h' => h2 ⟨h, h'⟩, ite_eq_right fun h' => h1 ⟨h, h'⟩, (hs h).2]
+  · rw [ite_eq_right fun h' => h4 ⟨h, h'⟩, ite_eq_left h, (hv h).2]
+  · rw [ite_eq_left h, ite_eq_right fun h' => h4 ⟨h', h⟩, (hd h).2]
+  · rw [ite_eq_right fun h' => h6 ⟨h', h⟩, ite_eq_right fun h' => h5 ⟨h', h⟩,
       (goodIn_badIn_of_isUnaffectedBy h).2]
 
 /-- `obs:1:sum`: "The above observation links between the number of quartets
