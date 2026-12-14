@@ -67,7 +67,10 @@ def subQuartets (E : Finset V) (Q : Finset (QuartetTree V)) : Finset (QuartetTre
 theorem mem_subQuartets {E : Finset V} {Q : Finset (QuartetTree V)}
     {r : QuartetTree (Option E)} :
     r ∈ subQuartets E Q ↔ ∃ q ∈ Q, (q.taxa ⊆ E ∨ (q.taxa \ E).card = 1) ∧ IsLift E r q := by
-  sorry
+  unfold subQuartets
+  simp only [mem_filter, mem_univ, true_and]
+  refine exists_congr fun q => and_congr_right fun _ => and_congr_left fun _ => ?_
+  rw [Nat.le_one_iff_eq_zero_or_eq_one, card_eq_zero, sdiff_eq_empty_iff_subset]
 
 /-- QMC (`alg:qmc`) with the divide step `divide` and a budget of `n` recursive steps: a tree on the
 taxa, given by the sides of its splits, or nothing when the divide step returns no nonempty cut or
@@ -98,15 +101,144 @@ def qmcPMC (maxCut : MaxCutProc) (ε : ℝ) (Q : Finset (QuartetTree V)) :
 
 /-! ### Termination -/
 
+/-- The cuts with two taxa on one side that satisfy a quartet tree are its cherries. -/
+theorem filter_satisfies_powersetCard {V : Type*} [Fintype V] [DecidableEq V]
+    (q : QuartetTree V) : (univ.powersetCard 2).filter (fun S => Satisfies S q) = q.val := by
+  ext S
+  rw [mem_filter, mem_powersetCard]
+  constructor
+  · rintro ⟨⟨-, hS⟩, h⟩
+    unfold Satisfies at h
+    have hSq : S ∩ q.taxa = S :=
+      eq_of_subset_of_card_le inter_subset_left (by rw [hS, q.card_of_mem h])
+    rwa [hSq] at h
+  · intro h
+    refine ⟨⟨subset_univ _, q.card_of_mem h⟩, ?_⟩
+    unfold Satisfies
+    rwa [inter_eq_left.2 (q.subset_taxa h)]
+
+/-- The cuts with two taxa on one side that violate a quartet tree are the pairs of its taxa other
+than its cherries. -/
+theorem filter_violates_powersetCard {V : Type*} [Fintype V] [DecidableEq V]
+    (q : QuartetTree V) :
+    (univ.powersetCard 2).filter (fun S => Violates S q) = q.taxa.powersetCard 2 \ q.val := by
+  ext S
+  rw [mem_filter, mem_powersetCard, mem_sdiff, mem_powersetCard]
+  constructor
+  · rintro ⟨⟨-, hS⟩, h2, hn⟩
+    have hSq : S ∩ q.taxa = S := eq_of_subset_of_card_le inter_subset_left (by rw [hS, h2])
+    rw [hSq] at hn
+    exact ⟨⟨hSq ▸ inter_subset_right, hS⟩, hn⟩
+  · rintro ⟨⟨hsub, hS⟩, hn⟩
+    refine ⟨⟨subset_univ _, hS⟩, ?_⟩
+    unfold Violates
+    rw [inter_eq_left.2 hsub]
+    exact ⟨hS, hn⟩
+
+/-- Over the cuts with two taxa on one side, a quartet tree has twice as many good edges as bad
+ones: its two cherries satisfy it (four good edges each), the four other pairs of its taxa violate it
+(two good edges and two bad ones each), the pairs with one of its taxa defer it (two good edges and
+one bad one), and the others leave it unaffected. -/
+theorem sum_goodIn_powersetCard {V : Type*} [Fintype V] [DecidableEq V] (q : QuartetTree V) :
+    ∑ S ∈ univ.powersetCard 2, goodIn q S = 2 * ∑ S ∈ univ.powersetCard 2, badIn q S := by
+  simp only [goodIn_eq_ite, badIn_eq_ite, sum_add_distrib, sum_ite, sum_const_zero, add_zero,
+    sum_const, smul_eq_mul]
+  have hsub : q.val ⊆ q.taxa.powersetCard 2 :=
+    fun B hB => mem_powersetCard.2 ⟨q.subset_taxa hB, q.card_of_mem hB⟩
+  rw [filter_satisfies_powersetCard, filter_violates_powersetCard, card_sdiff_of_subset hsub,
+    card_powersetCard, q.card_taxa, q.property.1, show Nat.choose 4 2 = 6 by decide]
+  omega
+
 /-- `s2.5:nonsingleton`: "it can be shown that there are always nonsingleton cuts with ratio at least
 2": on four taxa or more, some cut with two taxa on each side or more has at least twice as many good
 edges as bad ones, and some good edge (ratio at least 2, or a perfect cut). The paper gives no proof;
-the proof here averages over the cuts with two taxa on one side, on which `good - 2 bad` sums to `0`. -/
+the proof here averages over the cuts with two taxa on one side, on which `good - 2 bad` sums to `0`.
+If none of them had both properties, each would have `good ≤ 2 bad`, hence `good = 2 bad`, hence no
+good edge; but a cherry of a quartet tree of `Q` satisfies it, with four good edges. -/
 theorem exists_nonsingleton {V : Type*} [Fintype V] [DecidableEq V] (h4 : 4 ≤ Fintype.card V)
     {Q : Finset (QuartetTree V)}
     (hQ : Q.Nonempty) :
     ∃ S : Finset V, 2 ≤ S.card ∧ 2 ≤ Sᶜ.card ∧ 2 * bad Q S ≤ good Q S ∧ 0 < good Q S := by
-  sorry
+  set P := (univ : Finset V).powersetCard 2
+  have hsum : ∑ S ∈ P, good Q S = ∑ S ∈ P, 2 * bad Q S := by
+    simp only [good, bad, mul_sum]
+    rw [sum_comm, sum_comm (s := P)]
+    exact sum_congr rfl fun q _ => by rw [sum_goodIn_powersetCard, mul_sum]
+  have hP : ∀ S ∈ P, 2 ≤ S.card ∧ 2 ≤ Sᶜ.card := fun S hS => by
+    have := (mem_powersetCard.1 hS).2
+    rw [card_compl]
+    omega
+  by_contra hno
+  push Not at hno
+  -- If no cut with two taxa on one side had `2 bad ≤ good` and a good edge, every one would have
+  -- `good ≤ 2 bad`, hence `good = 2 bad` since the sums agree, hence no good edge.
+  have hle : ∀ S ∈ P, good Q S ≤ 2 * bad Q S := fun S hS => by
+    by_contra h
+    have := hno S (hP S hS).1 (hP S hS).2 (not_le.1 h).le
+    omega
+  have heq := (sum_eq_sum_iff_of_le hle).1 hsum
+  -- A cherry of a quartet tree of `Q` satisfies it, with four good edges.
+  obtain ⟨q, hq⟩ := hQ
+  obtain ⟨B, C, hqv, hB, -, -, -⟩ := q.exists_eq_pair
+  have hBq : B ∈ q.val := by rw [hqv]; exact mem_insert_self _ _
+  have hBP : B ∈ P := mem_powersetCard.2 ⟨subset_univ _, hB⟩
+  have h0 := hno B (hP B hBP).1 (hP B hBP).2 (heq B hBP).ge
+  have hsat : Satisfies B q := by
+    unfold Satisfies
+    rw [inter_eq_left.2 (q.subset_taxa hBq)]
+    exact hBq
+  have h4' : goodIn q B = 4 := ((observation1 B q).1 hsat).1
+  have : goodIn q B ≤ good Q B := single_le_sum (f := fun q => goodIn q B) (fun _ _ => Nat.zero_le _) hq
+  omega
+
+/-- The base case of QMC: on no quartet tree, it returns the star, whatever its budget. -/
+theorem qmcAux_of_eq_empty (divide : Divide) (n : ℕ) {Q : Finset (QuartetTree V)} (hQ : Q = ∅) :
+    qmcAux divide n Q = some (starTree V) := by
+  rcases n with _ | m
+  · rw [qmcAux.eq_1, ite_eq_left hQ]
+  · rcases hd : divide Q with _ | E
+    · rw [qmcAux.eq_2 _ _ _ _ _ _ hd, ite_eq_left hQ]
+    · rw [qmcAux.eq_3 _ _ _ _ _ _ _ hd, ite_eq_left hQ]
+
+/-- A step of QMC: on nonempty quartet trees, a nonempty cut `E` of the divide step, and trees
+returned by the two subproblems, QMC returns their join. -/
+theorem qmcAux_succ_eq_some {divide : Divide} {m : ℕ} {Q : Finset (QuartetTree V)} (hQ : Q ≠ ∅)
+    {E : Finset V} (hd : divide Q = some E) (hE : IsNonemptyCut E)
+    {T₁ : Finset (Finset (Option E))} {T₂ : Finset (Finset (Option (Eᶜ : Finset V)))}
+    (h₁ : qmcAux divide m (subQuartets E Q) = some T₁)
+    (h₂ : qmcAux divide m (subQuartets Eᶜ Q) = some T₂) :
+    qmcAux divide (m + 1) Q = some (conquer E T₁ T₂) := by
+  rw [qmcAux.eq_3 _ _ _ _ _ _ _ hd, ite_eq_right hQ, ite_eq_left hE, h₁, h₂]
+
+/-- A tree returned by QMC is the star on no quartet tree, or the join of trees returned by the two
+subproblems of a nonempty cut of the divide step, with one step less of budget. -/
+theorem qmcAux_eq_some {divide : Divide} {n : ℕ} {Q : Finset (QuartetTree V)}
+    {T : Finset (Finset V)} (h : qmcAux divide n Q = some T) :
+    (Q = ∅ ∧ T = starTree V) ∨ ∃ m, ∃ E : Finset V, ∃ T₁ : Finset (Finset (Option E)),
+      ∃ T₂ : Finset (Finset (Option (Eᶜ : Finset V))), n = m + 1 ∧ Q ≠ ∅ ∧ divide Q = some E ∧
+        IsNonemptyCut E ∧ qmcAux divide m (subQuartets E Q) = some T₁ ∧
+        qmcAux divide m (subQuartets Eᶜ Q) = some T₂ ∧ T = conquer E T₁ T₂ := by
+  by_cases hQ : Q = ∅
+  · rw [qmcAux_of_eq_empty divide n hQ, Option.some_inj] at h
+    exact Or.inl ⟨hQ, h.symm⟩
+  right
+  rcases n with _ | m
+  · rw [qmcAux.eq_1, ite_eq_right hQ] at h
+    exact absurd h (by simp)
+  rcases hd : divide Q with _ | E
+  · rw [qmcAux.eq_2 _ _ _ _ _ _ hd, ite_eq_right hQ] at h
+    exact absurd h (by simp)
+  rw [qmcAux.eq_3 _ _ _ _ _ _ _ hd, ite_eq_right hQ] at h
+  by_cases hE : IsNonemptyCut E
+  · rw [ite_eq_left hE] at h
+    rcases h₁ : qmcAux divide m (subQuartets E Q) with _ | T₁ <;>
+      rcases h₂ : qmcAux divide m (subQuartets Eᶜ Q) with _ | T₂ <;> rw [h₁, h₂] at h
+    · exact absurd h (by simp)
+    · exact absurd h (by simp)
+    · exact absurd h (by simp)
+    · exact ⟨m, E, T₁, T₂, rfl, hQ, rfl, hE, h₁, h₂, (Option.some_inj.1 h).symm⟩
+  · rw [ite_eq_right hE] at h
+    exact absurd h (by simp)
 
 /-- `s2.5:terminate`: "Assuming we can find these cuts (by the properties of Parametric MaxCut), the
 algorithm will terminate": if the divide step returns, for nonempty quartets, a cut with two taxa or
@@ -115,12 +247,47 @@ theorem terminates (divide : Divide)
     (hdiv : ∀ {U : Type} [Fintype U] [DecidableEq U] (Q : Finset (QuartetTree U)), Q.Nonempty →
       ∃ E, divide Q = some E ∧ 2 ≤ E.card ∧ 2 ≤ Eᶜ.card)
     (Q : Finset (QuartetTree V)) : (qmc divide Q).isSome := by
-  sorry
+  -- Each subproblem has fewer taxa: a budget of as many steps as taxa suffices.
+  suffices H : ∀ n {U : Type} [Fintype U] [DecidableEq U] (Q : Finset (QuartetTree U)),
+      Fintype.card U ≤ n → (qmcAux divide n Q).isSome from H _ Q le_rfl
+  intro n
+  induction n with
+  | zero =>
+    intro U _ _ Q hU
+    by_cases hQ : Q = ∅
+    · rw [qmcAux_of_eq_empty divide 0 hQ]
+      rfl
+    · obtain ⟨E, -, hE, hEc⟩ := hdiv Q (ne_empty_iff_nonempty.1 hQ)
+      have := card_add_card_compl E
+      omega
+  | succ m ih =>
+    intro U _ _ Q hU
+    by_cases hQ : Q = ∅
+    · rw [qmcAux_of_eq_empty divide _ hQ]
+      rfl
+    obtain ⟨E, hd, hE, hEc⟩ := hdiv Q (ne_empty_iff_nonempty.1 hQ)
+    have hc := card_add_card_compl E
+    obtain ⟨T₁, h₁⟩ := Option.isSome_iff_exists.1
+      (ih (subQuartets E Q) (by rw [Fintype.card_option, Fintype.card_coe]; omega))
+    obtain ⟨T₂, h₂⟩ := Option.isSome_iff_exists.1
+      (ih (subQuartets Eᶜ Q) (by rw [Fintype.card_option, Fintype.card_coe]; omega))
+    rw [qmcAux_succ_eq_some hQ hd ⟨card_pos.1 (by omega), card_pos.1 (by omega)⟩ h₁ h₂]
+    rfl
 
 /-- QMC returns the same tree with a larger budget: the budget only cuts runs short. -/
 theorem qmcAux_mono (divide : Divide) {n m : ℕ} (hnm : n ≤ m) {Q : Finset (QuartetTree V)}
     {T : Finset (Finset V)} (h : qmcAux divide n Q = some T) : qmcAux divide m Q = some T := by
-  sorry
+  induction n generalizing m V with
+  | zero =>
+    rcases qmcAux_eq_some h with ⟨hQ, rfl⟩ | ⟨k, -, -, -, hk, -⟩
+    · exact qmcAux_of_eq_empty divide m hQ
+    · omega
+  | succ n ih =>
+    rcases qmcAux_eq_some h with ⟨hQ, rfl⟩ | ⟨k, E, T₁, T₂, hk, hQ, hd, hE, h₁, h₂, rfl⟩
+    · exact qmcAux_of_eq_empty divide m hQ
+    · obtain rfl : n = k := by omega
+      obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+      exact qmcAux_succ_eq_some hQ hd hE (ih (by omega) h₁) (ih (by omega) h₂)
 
 /-- A divide step that returns a singleton cut: the first taxon of a quartet tree, against the
 others. -/
@@ -135,12 +302,49 @@ The subproblem on the other part has as many taxa, with the artificial taxon for
 receives every quartet tree. -/
 theorem singletonDivide_forever (n : ℕ) {Q : Finset (QuartetTree V)} (hQ : Q.Nonempty) :
     qmcAux singletonDivide n Q = none := by
-  sorry
+  induction n generalizing V with
+  | zero => rw [qmcAux.eq_1, ite_eq_right hQ.ne_empty]
+  | succ m ih =>
+    rw [Option.eq_none_iff_forall_ne_some]
+    intro T h
+    rcases qmcAux_eq_some h with ⟨hQ', -⟩ | ⟨k, E, T₁, T₂, hk, -, hd, -, -, h₂, -⟩
+    · exact hQ.ne_empty hQ'
+    obtain rfl : m = k := by omega
+    -- The divide step returns a singleton, so every quartet tree has at most one taxon outside its
+    -- complement, and passes to the subproblem on the complement.
+    have hE : E.card = 1 := by
+      simp only [singletonDivide, dite_eq_left hQ, Option.some_inj] at hd
+      rw [← hd, card_singleton]
+    obtain ⟨q, hq⟩ := hQ
+    have hq₁ : (q.taxa \ Eᶜ).card ≤ 1 := by
+      rw [← hE]
+      exact card_le_card fun x hx => by simpa using (mem_sdiff.1 hx).2
+    obtain ⟨r, hr⟩ := exists_isLift q hq₁
+    have hne : (subQuartets Eᶜ Q).Nonempty := ⟨r, mem_filter.2 ⟨mem_univ _, q, hq, hq₁, hr⟩⟩
+    rw [ih hne] at h₂
+    exact absurd h₂ (by simp)
 
 /-- The trees returned by QMC are unrooted trees on the taxa, when there are taxa. -/
 theorem isUnrootedTree_of_qmc [Nonempty V] (divide : Divide) {Q : Finset (QuartetTree V)}
     {T : Finset (Finset V)} (h : qmc divide Q = some T) : IsUnrootedTree T := by
-  sorry
+  -- The result is the star, or the join of the results of the subproblems, whose taxa include the
+  -- artificial one.
+  suffices H : ∀ n {U : Type} [Fintype U] [DecidableEq U] [Nonempty U]
+      {Q : Finset (QuartetTree U)} {T : Finset (Finset U)},
+      qmcAux divide n Q = some T → IsUnrootedTree T from H _ h
+  intro n
+  induction n with
+  | zero =>
+    intro U _ _ _ Q T h
+    rcases qmcAux_eq_some h with ⟨-, rfl⟩ | ⟨k, -, -, -, hk, -⟩
+    · exact isUnrootedTree_starTree
+    · omega
+  | succ m ih =>
+    intro U _ _ _ Q T h
+    rcases qmcAux_eq_some h with ⟨-, rfl⟩ | ⟨k, E, T₁, T₂, hk, -, -, hE, h₁, h₂, rfl⟩
+    · exact isUnrootedTree_starTree
+    · obtain rfl : m = k := by omega
+      exact (conquer_spec hE.1 hE.2 (ih h₁) (ih h₂)).1
 
 /-! ### The Claim -/
 
@@ -163,14 +367,104 @@ inductive EveryStep (divide : Divide)
       divide Q = some E → P Q E → EveryStep divide P (Option E) (subQuartets E Q) →
       EveryStep divide P (Option (Eᶜ : Finset U)) (subQuartets Eᶜ Q) → EveryStep divide P U Q
 
+/-- A side `E` of a tree, with two taxa of a quartet tree that the tree displays, meets it in a
+cherry: the split `E | Eᶜ` does not violate it, since the side displaying it is compatible with `E`
+(the argument of `Phylogenetics.Amalgamation.discard`). -/
+theorem inter_taxa_mem_of_displays {U : Type} [Fintype U] [DecidableEq U]
+    {T : Finset (Finset U)} (hT : IsUnrootedTree T) {E : Finset U} (hE : E ∈ T)
+    {q : QuartetTree U} (hd : Displays T q) (h2 : (E ∩ q.taxa).card = 2) :
+    E ∩ q.taxa ∈ q.val := by
+  obtain ⟨X, hX, hXq⟩ := hd
+  have hB2 := q.card_of_mem hXq
+  have hC := q.sdiff_mem hXq
+  have hC2 := q.card_of_mem hC
+  rcases hT.compatible hX hE with h | h | h | h
+  · have heq : X ∩ q.taxa = E ∩ q.taxa :=
+      eq_of_subset_of_card_le (inter_subset_inter h subset_rfl) (by rw [h2, hB2])
+    rwa [← heq]
+  · have heq : E ∩ q.taxa = X ∩ q.taxa :=
+      eq_of_subset_of_card_le (inter_subset_inter h subset_rfl) (by rw [h2, hB2])
+    rwa [heq]
+  · have hsub : E ∩ q.taxa ⊆ q.taxa \ (X ∩ q.taxa) := fun x hx =>
+      mem_sdiff.2 ⟨(mem_inter.1 hx).2, fun hx' =>
+        disjoint_left.1 h (mem_inter.1 hx').1 (mem_inter.1 hx).1⟩
+    have heq : E ∩ q.taxa = q.taxa \ (X ∩ q.taxa) :=
+      eq_of_subset_of_card_le hsub (by rw [h2, hC2])
+    rwa [heq]
+  · have hsub : q.taxa \ (E ∩ q.taxa) ⊆ X ∩ q.taxa := fun x hx => by
+      obtain ⟨hxq, hxE⟩ := mem_sdiff.1 hx
+      rcases mem_union.1 (h ▸ mem_univ x : x ∈ X ∪ E) with h' | h'
+      · exact mem_inter.2 ⟨h', hxq⟩
+      · exact absurd (mem_inter.2 ⟨h', hxq⟩) hxE
+    have hcard : (q.taxa \ (E ∩ q.taxa)).card = 2 := by
+      rw [card_sdiff_of_subset inter_subset_right, q.card_taxa, h2]
+    have heq : q.taxa \ (E ∩ q.taxa) = X ∩ q.taxa :=
+      eq_of_subset_of_card_le hsub (by rw [hcard, hB2])
+    rwa [← heq, Finset.sdiff_sdiff_eq_self inter_subset_right] at hC
+
+/-- The induction of the Claim, on the steps of the run: with a budget of at least as many steps as
+taxa, QMC returns an unrooted tree that displays every quartet tree, when the divide step returns at
+every step a split consistent with the quartet trees of that step. -/
+theorem exists_qmcAux_of_everyStep (divide : Divide) {U : Type} [Fintype U] [DecidableEq U]
+    {Q : Finset (QuartetTree U)} (hsteps : EveryStep divide SplitConsistent U Q) :
+    ∀ n, Nonempty U → Fintype.card U ≤ n →
+      ∃ T, qmcAux divide n Q = some T ∧ IsUnrootedTree T ∧ ∀ q ∈ Q, Displays T q := by
+  induction hsteps with
+  | empty hQ =>
+    intro n _ _
+    exact ⟨_, qmcAux_of_eq_empty divide n hQ, isUnrootedTree_starTree,
+      fun q hq => by simp [hQ] at hq⟩
+  | @step U _ _ Q E hd hP _ _ ih₁ ih₂ =>
+    intro n hne hn
+    by_cases hQ : Q = ∅
+    · exact ⟨_, qmcAux_of_eq_empty divide n hQ, isUnrootedTree_starTree,
+        fun q hq => by simp [hQ] at hq⟩
+    -- The split `E` has two taxa or more on each side: each subproblem has fewer taxa.
+    obtain ⟨hE2, hEc2, T', hT', hET', hdT'⟩ := hP
+    have hc := card_add_card_compl E
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    have hE : IsNonemptyCut E := ⟨card_pos.1 (by omega), card_pos.1 (by omega)⟩
+    obtain ⟨T₁, h₁, hT₁, hd₁⟩ :=
+      ih₁ m ⟨none⟩ (by rw [Fintype.card_option, Fintype.card_coe]; omega)
+    obtain ⟨T₂, h₂, hT₂, hd₂⟩ :=
+      ih₂ m ⟨none⟩ (by rw [Fintype.card_option, Fintype.card_coe]; omega)
+    obtain ⟨hU, hEmem, -⟩ := conquer_spec hE.1 hE.2 hT₁ hT₂
+    refine ⟨_, qmcAux_succ_eq_some hQ hd hE h₁ h₂, hU, fun q hq => ?_⟩
+    -- A quartet tree inside `E` or deferred with three taxa in `E`: through the subproblem on `E`.
+    by_cases hq₁ : (q.taxa \ E).card ≤ 1
+    · obtain ⟨r, hr⟩ := exists_isLift q hq₁
+      exact displays_conquer_left T₂ hq₁ hr (hd₁ r (mem_filter.2 ⟨mem_univ _, q, hq, hq₁, hr⟩))
+    -- Symmetrically, through the subproblem on `Eᶜ`.
+    by_cases hq₂ : (q.taxa \ Eᶜ).card ≤ 1
+    · obtain ⟨r, hr⟩ := exists_isLift q hq₂
+      exact displays_conquer_right T₁ hq₂ hr (hd₂ r (mem_filter.2 ⟨mem_univ _, q, hq, hq₂, hr⟩))
+    -- Two taxa on each side: the split satisfies it, and is a side of the join.
+    have h2 : (E ∩ q.taxa).card = 2 := by
+      have h' : q.taxa \ Eᶜ = E ∩ q.taxa := by
+        ext x
+        simp [and_comm]
+      have := card_sdiff_add_card_inter q.taxa E
+      rw [q.card_taxa, inter_comm] at this
+      rw [h'] at hq₂
+      omega
+    exact ⟨E, hEmem, inter_taxa_mem_of_displays hT' hET' (hdT' q hq) h2⟩
+
 /-- The **Claim** (`claim`), for any divide step. Suppose the set of quartets is consistent with some
 tree `T`, and the algorithm QMC finds at every step a split consistent with the input set of quartets
-(for that step). Then it returns a tree consistent with the primal input of quartets. -/
+(for that step). Then it returns a tree consistent with the primal input of quartets.
+
+Departure from the paper: the paper inducts on the number of splits of `T`, which needs the split
+found at each step to be a split of `T` (`Qmc.Examples.claim_base_case_gap`); the proof inducts on the
+recursion, with the paper's steps: the quartets inside a part and the deferred quartets through the
+subproblems and the join, the satisfied ones through the split. -/
 theorem claim_divide (divide : Divide) {Q : Finset (QuartetTree V)}
     (hcons : ∃ T, IsUnrootedTree T ∧ ∀ q ∈ Q, Displays T q)
     (hsteps : EveryStep divide SplitConsistent V Q) :
     ∃ T, qmc divide Q = some T ∧ IsUnrootedTree T ∧ ∀ q ∈ Q, Displays T q := by
-  sorry
+  -- A tree has a hierarchy, whose root is nonempty: there are taxa.
+  obtain ⟨-, ⟨H, hH, -⟩, -⟩ := hcons
+  obtain ⟨x, -⟩ := hH.2.2.1 univ hH.1
+  exact exists_qmcAux_of_everyStep divide hsteps _ ⟨x⟩ le_rfl
 
 /-- The **Claim** (`claim`). Suppose the set of quartets is consistent with some tree `T`, and the
 algorithm QMC finds at every step a split consistent with the input set of quartets (for that step).
@@ -178,7 +472,7 @@ Then it returns a tree consistent with the primal input of quartets. -/
 theorem claim (maxCut : MaxCutProc) (ε : ℝ) {Q : Finset (QuartetTree V)}
     (hcons : ∃ T, IsUnrootedTree T ∧ ∀ q ∈ Q, Displays T q)
     (hsteps : EveryStep (pmcDivide maxCut ε) SplitConsistent V Q) :
-    ∃ T, qmcPMC maxCut ε Q = some T ∧ IsUnrootedTree T ∧ ∀ q ∈ Q, Displays T q := by
-  sorry
+    ∃ T, qmcPMC maxCut ε Q = some T ∧ IsUnrootedTree T ∧ ∀ q ∈ Q, Displays T q :=
+  claim_divide (pmcDivide maxCut ε) hcons hsteps
 
 end Qmc

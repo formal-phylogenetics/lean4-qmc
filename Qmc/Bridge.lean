@@ -56,7 +56,16 @@ theorem subQuartets_eq {V : Type} [Fintype V] [DecidableEq V] (E : Finset V)
 /-- QMC's recursion in the Challenge's definitions is the library's. -/
 theorem qmcAux_eq (divide : Divide) (n : ℕ) {V : Type} [Fintype V] [DecidableEq V]
     (Q : Finset (QuartetTree V)) : Model.qmcAux divide n Q = Qmc.qmcAux divide n Q := by
-  sorry
+  induction n generalizing V with
+  | zero =>
+    rw [Qmc.qmcAux.eq_1]
+    exact Model.qmcAux.eq_1 _ _ _ _ _
+  | succ m ih =>
+    rcases hd : divide Q with _ | E
+    · rw [Qmc.qmcAux.eq_2 _ _ _ _ _ _ hd]
+      exact Model.qmcAux.eq_2 _ _ _ _ _ _ hd
+    · rw [Qmc.qmcAux.eq_3 _ _ _ _ _ _ _ hd, ← ih (subQuartets E Q), ← ih (subQuartets Eᶜ Q)]
+      exact Model.qmcAux.eq_3 _ _ _ _ _ _ _ hd
 
 theorem qmc_eq (divide : Divide) {V : Type} [Fintype V] [DecidableEq V]
     (Q : Finset (QuartetTree V)) : Model.qmc divide Q = Qmc.qmc divide Q :=
@@ -71,7 +80,15 @@ theorem everyStep_iff (divide : Divide)
     (P : ∀ {U : Type} [Fintype U] [DecidableEq U], Finset (QuartetTree U) → Finset U → Prop)
     {V : Type} [Fintype V] [DecidableEq V] (Q : Finset (QuartetTree V)) :
     Model.EveryStep divide P V Q ↔ Qmc.EveryStep divide P V Q := by
-  sorry
+  constructor
+  · intro h
+    induction h with
+    | empty hQ => exact .empty hQ
+    | step hd hP _ _ ih₁ ih₂ => exact .step hd hP ih₁ ih₂
+  · intro h
+    induction h with
+    | empty hQ => exact .empty hQ
+    | step hd hP _ _ ih₁ ih₂ => exact .step hd hP ih₁ ih₂
 
 end Algorithm
 
@@ -81,8 +98,8 @@ variable {W X : Type*} [Fintype W] [DecidableEq W]
 
 /-- The Challenge's phylogenetic trees are the library's. -/
 theorem isPhylogeneticTree_iff {T : SimpleGraph W} [DecidableRel T.Adj] {φ : X → W} :
-    Model.IsPhylogeneticTree T φ ↔ Qmc.IsPhylogeneticTree T φ := by
-  sorry
+    Model.IsPhylogeneticTree T φ ↔ Qmc.IsPhylogeneticTree T φ :=
+  ⟨fun h => ⟨h.1, h.2, h.3, h.4⟩, fun h => ⟨h.1, h.2, h.3, h.4⟩⟩
 
 theorem parsimonyScore_eq (T : SimpleGraph W) [DecidableRel T.Adj] (φ : X → W)
     (χ : X → Option Bool) : Model.parsimonyScore T φ χ = T.parsimonyScore φ χ := rfl
