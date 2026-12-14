@@ -19,7 +19,7 @@ rev = "10b63503e039bd264af3d7a6f9b680b67d77fb00"
 [[require]]
 name = "PhyloCombinatorics"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-combinatorics"
-rev = "8a4fe61016489eaa2892826a2309d619df73d342"
+rev = "f0503510a53780d715db5fc5ab7628b8a634886e"
 
 [[require]]
 name = "mathlib"
