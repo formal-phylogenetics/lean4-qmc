@@ -1,13 +1,6 @@
 # The results the paper cites
 
-One directory per source, `Qmc/External/<Source>/`, with modules
-`Qmc.External.<Source>.…`,
-declarations in the namespace `External.<Source>`, and a `README.md` giving the source, the
-statement, and how the paper uses it. Each result is stated in its source's terms and proved
-(formalize-math-paper, Phase 5). These modules import Mathlib, `Qmc/Basic/` and the libraries
-this repository requires, never the paper's library.
-
-A source that another repository of the collection already formalizes (lean4-phylogenetics, a
-hub's library, or the repository of a paper) is not formalized again: its statement here is
-proved from that repository's theorem (lean4-phylogenetics, docs/CONVENTIONS.md, Sections 4
-and 6).
+The paper's proofs use no result from other work (`docs/Qmc/REPORT.md`, Section 2), so this
+directory holds no module. Its citations give context: the rooted triplet algorithm of Aho et al.,
+the complexity of MaxCut and of quartet compatibility, the heuristic MaxCut of Snir and Rao 2006,
+short quartets, and MRP.

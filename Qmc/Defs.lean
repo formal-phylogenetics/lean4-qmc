@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Data.Nat.Lattice
+public import Mathlib.Order.Lattice.Nat
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-! # The definitions of the Challenge
@@ -357,7 +357,7 @@ variable {W X : Type*} [Fintype W] [DecidableEq W]
 
 /-- The changes of the assignment of states `f`: the edges of `G` whose ends differ. -/
 def changes (G : SimpleGraph W) [DecidableRel G.Adj] (f : W → Bool) : ℕ :=
-  (G.edgeFinset.filter fun e => e.lift ⟨fun u v => f u != f v, fun u v => bne_comm⟩).card
+  (G.edgeFinset.filter fun e => e.lift ⟨fun u v => f u != f v, fun _ _ => bne_comm⟩).card
 
 /-- The assignment `f` extends the character `χ` on the labels `φ`. -/
 def Extends (φ : X → W) (χ : X → Option Bool) (f : W → Bool) : Prop :=

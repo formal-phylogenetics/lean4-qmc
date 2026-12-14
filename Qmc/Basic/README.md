@@ -1,9 +1,12 @@
 # General mathematics
 
-Lemmas that say nothing about phylogenetics, filed by field as Mathlib files them
-(`Combinatorics/`, `Probability/`, … in `Qmc/Basic/`) and named as Mathlib would name
-them, so that they can be contributed to Mathlib. They import only Mathlib.
+Definitions and lemmas that need nothing but Mathlib, filed by field as Mathlib files them and
+named as Mathlib would name them. They import only Mathlib.
 
-Before adding one, search Mathlib and lean4-phylogenetics (`Phylogenetics/ForMathlib/`): a lemma
-that a second repository of the collection needs moves up the tree, to the lowest hub above both
-(lean4-phylogenetics, docs/CONVENTIONS.md, Section 4).
+| Module | Holds |
+| --- | --- |
+| [`Combinatorics/SimpleGraph/Parsimony.lean`](Combinatorics/SimpleGraph/Parsimony.lean) | The parsimony score of a character on a graph with labelled vertices (`SimpleGraph.parsimonyScore`): the least number of edges whose ends have different states, over the assignments of states that agree with the character, missing states free (the small parsimony problem; Fitch 1971 for two states). Observation 8 uses it. |
+
+Parsimony is a foundation that the collection's library lacks; the score moves up the tree, to the
+lowest node above every repository that uses it, when a second one needs it (lean4-phylogenetics,
+docs/CONVENTIONS.md, Section 4).
