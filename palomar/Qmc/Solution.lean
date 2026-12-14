@@ -10,6 +10,8 @@ public import Qmc.Evaluation
 Restates each theorem of `Qmc.Challenge` word for word, in the namespace `QmcChallenge`, and proves
 it from the library (formalize-math-paper, Phase 6). It is the entry point of the library. -/
 
+public section
+
 namespace QmcChallenge
 
 open Finset Qmc.Model
@@ -141,3 +143,5 @@ theorem fig4 :
   exact ⟨Qmc.Examples.fig4_cut.2.2.1, Qmc.Examples.fig4_cut.2.2.2⟩
 
 end QmcChallenge
+
+end

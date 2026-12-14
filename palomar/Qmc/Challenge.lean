@@ -231,26 +231,6 @@ structure Search (V : Type*) where
   /-- The number of calls to MaxCut. -/
   calls : ℕ
 
-/-- `⌈x⌉ < ⌈2x⌉` for `x ≥ 1`. -/
-theorem ceil_lt_ceil_two_mul {x : ℝ} (hx : 1 ≤ x) : ⌈x⌉₊ < ⌈2 * x⌉₊ := by
-  have := Nat.ceil_le_ceil (show x + 1 ≤ 2 * x by linarith)
-  rw [Nat.ceil_add_one (by linarith)] at this
-  omega
-
-/-- `⌈x/2⌉ < ⌈x⌉` for `x > 1`. -/
-theorem ceil_half_lt_ceil {x : ℝ} (hx : 1 < x) : ⌈x / 2⌉₊ < ⌈x⌉₊ := by
-  have hc : 2 ≤ ⌈x⌉₊ := by
-    have := Nat.lt_ceil.2 (show ((1 : ℕ) : ℝ) < x by simpa using hx)
-    omega
-  have hle : ⌈x / 2⌉₊ ≤ ⌈x⌉₊ - 1 := by
-    rw [Nat.ceil_le]
-    have hx' : x ≤ ⌈x⌉₊ := Nat.le_ceil x
-    have h2 : (2 : ℝ) ≤ ⌈x⌉₊ := by exact_mod_cast hc
-    rw [Nat.cast_sub (by omega)]
-    push_cast
-    linarith
-  omega
-
 /-- Step 2 of Parametric MaxCut (Snir, Rao 2010, p. 709): while `α ≤ |E_g|` (with `α > 0`), MaxCut
 at `α` (steps 2a-2b); stop at the first empty cut (2c), else double `α` (2d). The result is the last
 `α`, the last nonempty cut found and the number of calls to MaxCut. -/
@@ -264,7 +244,11 @@ decreasing_by
   obtain ⟨hα, hle⟩ := h
   have h2 : 2 * Eg / (2 * α) = Eg / α := by field_simp
   rw [h2, show 2 * Eg / α = 2 * (Eg / α) by ring]
-  exact ceil_lt_ceil_two_mul ((one_le_div hα).2 hle)
+  -- `⌈x⌉ < ⌈2x⌉` for `x = |E_g|/α ≥ 1`.
+  have hx : 1 ≤ Eg / α := (one_le_div hα).2 hle
+  have := Nat.ceil_le_ceil (show Eg / α + 1 ≤ 2 * (Eg / α) by linarith)
+  rw [Nat.ceil_add_one (by linarith)] at this
+  omega
 
 /-- Step 6 of Parametric MaxCut: while `b_u - b_l > ε` (with `ε > 0`), MaxCut at the midpoint `α`
 (6a-6c); an empty cut lowers `b_u` to `α` (6d), a nonempty one raises `b_l` to `α` (6e) and is kept.
@@ -283,7 +267,19 @@ decreasing_by
     first
       | rw [show (bu - (bu + bl) / 2) / ε = (bu - bl) / ε / 2 by ring]
       | rw [show ((bu + bl) / 2 - bl) / ε = (bu - bl) / ε / 2 by ring]
-    exact ceil_half_lt_ceil ((one_lt_div hε).2 hlt)
+    -- `⌈x/2⌉ < ⌈x⌉` for `x = (b_u - b_l)/ε > 1`.
+    have hx : 1 < (bu - bl) / ε := (one_lt_div hε).2 hlt
+    have hc : 2 ≤ ⌈(bu - bl) / ε⌉₊ := by
+      have := Nat.lt_ceil.2 (show ((1 : ℕ) : ℝ) < (bu - bl) / ε by simpa using hx)
+      omega
+    have hle : ⌈(bu - bl) / ε / 2⌉₊ ≤ ⌈(bu - bl) / ε⌉₊ - 1 := by
+      rw [Nat.ceil_le]
+      have hx' : (bu - bl) / ε ≤ ⌈(bu - bl) / ε⌉₊ := Nat.le_ceil _
+      have h2 : (2 : ℝ) ≤ ⌈(bu - bl) / ε⌉₊ := by exact_mod_cast hc
+      rw [Nat.cast_sub (by omega)]
+      push_cast
+      linarith
+    omega
 
 /-- Parametric MaxCut (Snir, Rao 2010, p. 709), with MaxCut `mc` (the cut it returns for the ratio
 `α`), `Eg = |E_g|` and precision `ε`: the cut it returns, if any, and the number of calls to MaxCut.
@@ -454,6 +450,8 @@ end
 
 -- END SHARED DEFINITIONS
 
+public section
+
 namespace QmcChallenge
 
 open Finset Qmc.Model
@@ -581,3 +579,5 @@ theorem fig4 :
   sorry
 
 end QmcChallenge
+
+end

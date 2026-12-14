@@ -1,0 +1,210 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Quartets MaxCut: a divide and conquer quartets algorithm"
+  description: >-
+    A formalization of S. Snir and S. Rao, "Quartets MaxCut: A Divide and Conquer Quartets
+    Algorithm", IEEE/ACM Transactions on Computational Biology and Bioinformatics 7(4) (2010)
+    704-718. QMC builds a tree from quartet trees by divide and conquer: each step forms a graph on
+    the taxa with good and bad edges from the quartets, seeks the cut of largest ratio of good to bad
+    edges by a binary search on a weight over MaxCut, and solves each part with an artificial taxon
+    standing for the other, joining the trees at the artificial taxa.
+
+
+    Proved: the contributions of a quartet to a cut (Observation 1); the observations on the edge
+    ratio and the bounds of the search (Observations 2-6, Corollaries 1-2); Parametric MaxCut, its
+    precision (Observation 7) and its number of MaxCut calls (Corollary 3); the termination of QMC
+    and the Claim that consistent splits rebuild a tree consistent with the quartets; Observation 8
+    on MRP; the measures of accuracy; and the examples of Figs. 2, 4-8 and 10. Statements false as
+    printed are proved in their closest correct form, each with a counterexample to the printed one:
+    Observation 7 for a precision below 1 (it fails at 1 and above), step 3 of Parametric MaxCut
+    (which can return a cut with a bad edge as perfect), and the claims of Section 2.6 on Fig. 10
+    (where Parametric MaxCut returns a split of the tree; the phenomenon the section describes is
+    shown on another tree). The paper's proofs cite no result; its citations give context and are
+    not formalized.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["q-bio.PE", "cs.DS", "math.CO"]
+  msc2020: ["92D15", "05C85", "05C05", "68W40", "90C27"]
+
+sources:
+  - title: "Quartets MaxCut: a divide and conquer quartets algorithm"
+    authors:
+      - "Sagi Snir"
+      - "Satish Rao"
+    id: "doi:10.1109/TCBB.2008.133"
+    type: "article"
+    location: "IEEE/ACM Transactions on Computational Biology and Bioinformatics 7(4) (2010) 704-718, https://doi.org/10.1109/TCBB.2008.133"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Toward defining the course of evolution: minimum change for a specific tree topology"
+    authors:
+      - "Walter M. Fitch"
+    id: "doi:10.2307/2412116"
+    type: "article"
+    location: "Systematic Zoology 20(4) (1971) 406-416, https://doi.org/10.2307/2412116"
+    relationship: "background"
+    note: "The parsimony score of a character on a tree, which Observation 8 uses without citation; defined in Qmc/Basic/Combinatorics/SimpleGraph/Parsimony.lean as the least number of changes over the assignments of states, the formalization's own definition."
+
+related_formalizations:
+  - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
+    relationship: "builds-on"
+    note: "Trees as split families, quartet trees, X-trees, and the divide and conquer framework of Quartet MaxCut (Phylogenetics/Tree/Amalgamation/: the quartet graph, the cases of a quartet after a split, the subproblems with an artificial taxon and their join), which this paper introduces and lean4-tree-qmc also uses."
+  - id: "https://github.com/formal-phylogenetics/lean4-phylo-combinatorics"
+    relationship: "builds-on"
+    note: "The library of the hub of the combinatorics of phylogenetic trees."
+  - id: "https://github.com/formal-phylogenetics/lean4-tree-qmc"
+    relationship: "other"
+    note: "The formalization of TREE-QMC (Han, Molloy 2023), which restated QMC's quartet graph and framework as TREE-QMC's supplement describes them; that framework moved to lean4-phylogenetics, which this formalization uses. It formalizes none of QMC's observations, Parametric MaxCut or the Claim."
+
+status:
+  scope: >-
+    Every mathematical claim of the paper is formalized: the quartet graph and Observation 1, the
+    edge ratio with Observations 2-6 and Corollaries 1-2, Parametric MaxCut with Observation 7 and
+    Corollary 3, the algorithm QMC with its termination and the Claim, the examples of Figs. 2,
+    4-8 and 10 with the claims of Section 2.6 on short quartets, Observation 8 on MRP, and the
+    measures of Section 3.1. MaxCut is a parameter: the statements hold for every exact MaxCut, and
+    the heuristic MaxCut of the paper's reference [29] is not formalized, nor the connected
+    components enhancement, of which the paper claims nothing. The experiments are not mathematical
+    claims and are not formalized. The paper's proofs cite no result; its citations (Aho et al.'s
+    algorithm, the complexity of MaxCut and of quartet compatibility, SDP approximations, short
+    quartets, MRP) only give context and are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code 2.1.346 (VS Code extension, Claude Agent SDK)"
+      tool_setup: "TOOL_SETUP"
+      cost:
+        wall_time: "WALL_TIME"
+        spend_usd: "not tracked"
+        hardware: "local machine for Lean; models via API"
+      prompting_notes: "One prompt invoking the formalize-math-paper skill on the paper. The maintainer decided the setup questions (the framework moves up to lean4-phylogenetics, parsimony stays in this repository, one repository per paper) and agreed to formalize the closest correct versions of the statements found false."
+  spend_usd: "not tracked"
+  notes: "The formalization, the audit of the paper and the packaging were made by AI agents following the formalize-math-paper skill, under the direction of The-Anh Vu-Le. Agents other than their writers reviewed the statements against the paper before the proofs, compared the proofs with the paper's, and checked the findings and the account of the literature. Details: docs/Qmc/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    Statements (docs/Qmc/REPORT.md, Sections 3, 4 and 6): Observation 7 for a precision 0 < eps < 1,
+    with a counterexample for eps >= 1 (E6); Observation 5 on two taxa or more (E4); Observation 4
+    with every taxon in a quartet, the paper's "quartets over X" (E3); Corollary 1 read as: the
+    maximum cut is C* for every alpha below rho* close enough to it, with C* the only cut of largest
+    ratio and no perfect cut (E2); Corollary 3 as an explicit bound, O(log |Q|) for a fixed eps (E7);
+    the caption of Fig. 10 for 0 < alpha < 4, and the claim that Parametric MaxCut returns the
+    erroneous cut refuted on Fig. 10 for eps < 1 and shown on another tree (E11); Observation 8 for
+    the characters that code quartets (E12); the RF rate as the average of the FP and FN rates for
+    trees with as many internal edges (E13). Step 3 of Parametric MaxCut, which returns "the perfect
+    cut found", is refuted (E5). Misprints read as intended: the cases of a quartet after a partition,
+    symmetric in the two parts (E1), and step 4 of QMC, any taxon of a quartet outside the part (E8).
+    Readings (Section 6): MaxCut is a parameter, and the results hold for every exact one; Parametric
+    MaxCut returns the last nonempty cut found; a subproblem's artificial taxon is the new element of
+    an option type; QMC recurses with a budget of steps, returning nothing when it runs out, which a
+    singleton cut can cause; "a split consistent with the quartets" is an internal edge of a tree
+    satisfying them; short quartets on split families. Proofs (Section 7): DEPARTURES
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "REVIEWERS"
+  notes: "No human has reviewed the formalization. AI agents reviewed every statement against the paper before the proofs were written and compared the formal proofs with the paper's; the route check compares the results each formal proof uses with those the paper's proofs cite; the Challenge is compared to the Solution by Comparator."
+
+alignment:
+  namespace: "QmcChallenge"
+  statements:
+    - source: "Observation 1"
+      lean: "QmcChallenge.observation1"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "A satisfied quartet tree puts four good edges in a cut, a deferred one two good and one bad, a violated one two good and two bad."
+    - source: "Observation 2"
+      lean: "QmcChallenge.observation2"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "A cut of ratio above alpha > 0 makes every maximum cut weigh more than the empty cut."
+    - source: "Observation 3"
+      lean: "QmcChallenge.observation3"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "A cut of ratio below alpha weighs less than the empty cut."
+    - source: "Corollary 1"
+      lean: "QmcChallenge.corollary1"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "Without a perfect cut, the only cut of largest ratio is the maximum cut for every alpha below rho* close enough to it."
+    - source: "Observation 4"
+      lean: "QmcChallenge.observation4"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "When every taxon is in a quartet, singleton cuts have ratio 2."
+    - source: "Corollary 2"
+      lean: "QmcChallenge.corollary2"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "rho* >= 2."
+    - source: "Observation 5"
+      lean: "QmcChallenge.observation5"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "|E_g| = 4|Q|, and on two taxa or more rho* is defined and at most 4|Q| iff there is no perfect cut."
+    - source: "Observation 6"
+      lean: "QmcChallenge.observation6"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "For alpha > 4|Q|, a nonempty maximum cut is perfect, so G has a perfect cut."
+    - source: "Observation 7"
+      lean: "QmcChallenge.observation7"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "With an exact MaxCut and 0 < eps < 1, Parametric MaxCut returns a nonempty cut with a bad edge and |rho(C) - rho*| < eps."
+    - source: "Observation 7, for eps >= 1"
+      lean: "QmcChallenge.observation7_false"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "A counterexample to Observation 7 as printed: on four taxa, an exact MaxCut and every eps >= 1 make Parametric MaxCut return no cut."
+    - source: "Corollary 3"
+      lean: "QmcChallenge.corollary3"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "Parametric MaxCut calls MaxCut at most 2 log2 |Q| + log2 max(1, 1/eps) + 6 times."
+    - source: "Section 2.5, nonsingleton cuts"
+      lean: "QmcChallenge.exists_nonsingleton"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "On four taxa or more, with Q nonempty, a cut with two taxa or more on each side has at least twice as many good edges as bad ones, and a good edge."
+    - source: "Section 2.5, termination"
+      lean: "QmcChallenge.terminates"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "If the divide step returns cuts with two taxa or more on each side, QMC returns a tree."
+    - source: "The Claim (Section 2.5)"
+      lean: "QmcChallenge.claim"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "If an unrooted tree satisfies every quartet of Q and at every step Parametric MaxCut returns a split consistent with that step's quartets, QMC returns an unrooted tree satisfying every quartet of Q."
+    - source: "Observation 8"
+      lean: "QmcChallenge.observation8"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "The parsimony score of the MRP character of a quartet tree is 1 on a phylogenetic tree that satisfies it, and 2 otherwise."
+    - source: "Section 3, the MRP score on quartets"
+      lean: "QmcChallenge.mrpScore_eq"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "The MRP score of a tree is 2|Q| minus the number of quartet trees it satisfies."
+    - source: "Fig. 4"
+      lean: "QmcChallenge.fig4"
+      module: "Qmc.Challenge"
+      status: "proved"
+      note: "The cut {1,2,5} | {3,4} of the graph of 12|34 and 13|45 has six good and two bad edges."
+
+acknowledgements: "Built on Mathlib and the libraries of the collection rooted at lean4-phylogenetics."
