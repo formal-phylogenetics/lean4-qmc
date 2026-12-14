@@ -210,8 +210,9 @@ theorem satisfiesQuartet_of_parsimonyScore_le_one {T : SimpleGraph W} [Decidable
     fun x hx => (hside (φ x)).trans (extends_mrpCharacter_iff.1 hf x hx)⟩
 
 /-- **Observation 8** (`obs:8`). Let `T` be a tree over `X` and `M` the matrix of MRP. Then, for every
-character `C` in `M`, the parsimony score of `C` w.r.t. `T` is `1` if the quartet coded for `C` is
-satisfied by `T`. Otherwise it is `2`. The paper states it without proof; the proof here is the
+character `C` of `M` that codes a quartet, the parsimony score of `C` w.r.t. `T` is `1` if the quartet
+coded for `C` is satisfied by `T`. Otherwise it is `2`. (The characters of pendant edges have score `1`
+on every tree: `parsimonyScore_pendant`.) The paper states it without proof; the proof here is the
 standard argument on the edges whose ends differ. -/
 theorem observation8 {T : SimpleGraph W} [DecidableRel T.Adj] {φ : X → W}
     (hT : IsPhylogeneticTree T φ) (q : QuartetTree X) :

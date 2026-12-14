@@ -457,7 +457,8 @@ tree `T`, and the algorithm QMC finds at every step a split consistent with the 
 Departure from the paper: the paper inducts on the number of splits of `T`, which needs the split
 found at each step to be a split of `T` (`Qmc.Examples.claim_base_case_gap`); the proof inducts on the
 recursion, with the paper's steps: the quartets inside a part and the deferred quartets through the
-subproblems and the join, the satisfied ones through the split. -/
+subproblems and the join, the satisfied ones through the split. The tree `T` of the hypothesis serves
+only to give a taxon; at each step, the tree that witnesses the consistent split takes its role. -/
 theorem claim_divide (divide : Divide) {Q : Finset (QuartetTree V)}
     (hcons : ∃ T, IsUnrootedTree T ∧ ∀ q ∈ Q, Displays T q)
     (hsteps : EveryStep divide SplitConsistent V Q) :
@@ -469,7 +470,8 @@ theorem claim_divide (divide : Divide) {Q : Finset (QuartetTree V)}
 
 /-- The **Claim** (`claim`). Suppose the set of quartets is consistent with some tree `T`, and the
 algorithm QMC finds at every step a split consistent with the input set of quartets (for that step).
-Then it returns a tree consistent with the primal input of quartets. -/
+Then it returns a tree consistent with the primal input of quartets. This is `claim_divide` with
+Parametric MaxCut as the divide step; `claim_divide` states how its proof departs from the paper's. -/
 theorem claim (maxCut : MaxCutProc) (ε : ℝ) {Q : Finset (QuartetTree V)}
     (hcons : ∃ T, IsUnrootedTree T ∧ ∀ q ∈ Q, Displays T q)
     (hsteps : EveryStep (pmcDivide maxCut ε) SplitConsistent V Q) :

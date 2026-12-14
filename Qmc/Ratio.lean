@@ -14,7 +14,7 @@ public import Qmc.Graph
 * **Observations 2-6**, **Corollaries 1-2**.
 
 `Q` is "a set of quartets over the taxa set `X`": every taxon is a taxon of some quartet tree of `Q`
-(`Covers`). Observation 4 needs it, and Corollary 2 through it; the other statements hold without it.
+(`Covers`). Observation 4 needs it; where `ρ*` is defined it holds (`covers_of_not_hasPerfectCut`).
 -/
 
 @[expose] public noncomputable section
@@ -322,10 +322,39 @@ theorem card_singletonCuts (h2 : 2 ≤ Fintype.card V) :
       rw [card_singleton, card_compl, card_singleton] at this
       omega
 
+/-- Without a perfect cut, and with a nonempty cut, every taxon is a taxon of a quartet tree of `Q`:
+the singleton cut of a taxon in no quartet tree would be perfect. -/
+theorem covers_of_not_hasPerfectCut (hnp : ¬ HasPerfectCut Q) {S : Finset V}
+    (hS : IsNonemptyCut S) : Covers Q := by
+  intro v
+  have hv : IsNonemptyCut ({v} : Finset V) := by
+    refine ⟨singleton_nonempty v, ?_⟩
+    obtain ⟨⟨x, hx⟩, ⟨y, hy⟩⟩ := hS
+    by_cases hxv : x = v
+    · refine ⟨y, mem_compl.2 fun hyv => (mem_compl.1 hy) ?_⟩
+      rw [mem_singleton.1 hyv, ← hxv]
+      exact hx
+    · exact ⟨x, mem_compl.2 fun h => hxv (mem_singleton.1 h)⟩
+  obtain ⟨q, hq, hpos⟩ :=
+    exists_ne_zero_of_sum_ne_zero (pos_bad_of_not_hasPerfectCut hnp hv).ne'
+  unfold badIn at hpos
+  obtain ⟨⟨x, y⟩, hp⟩ := card_ne_zero.1 hpos
+  simp only [mem_filter, mem_product, mem_singleton] at hp
+  obtain ⟨⟨rfl, -⟩, hxy⟩ := hp
+  refine ⟨q, hq, ?_⟩
+  unfold QuartetTree.taxa
+  exact mem_sup.2 ⟨{x, y}, hxy, mem_insert_self _ _⟩
+
 /-- **Corollary 2** (`cor:2`). `ρ* ≥ 2` (where `ρ*` is defined). -/
-theorem corollary2 (hcov : Covers Q) {r : ℝ} (hr : ratioStar Q = some r) : 2 ≤ r := by
+theorem corollary2 {r : ℝ} (hr : ratioStar Q = some r) : 2 ≤ r := by
   obtain ⟨C, hC, rfl⟩ := exists_isRatioOptimal_of_ratioStar hr
   have h2 := two_le_card_of_isNonemptyCut hC.1
+  -- `ρ*` is defined: there is no perfect cut, so every taxon is in a quartet tree.
+  have hnp : ¬ HasPerfectCut Q := by
+    unfold ratioStar at hr
+    split_ifs at hr with h
+    exact h.2
+  have hcov : Covers Q := covers_of_not_hasPerfectCut hnp hC.1
   -- There are singleton cuts (`card_singletonCuts`), and each has ratio 2 (Observation 4).
   have hne : (univ.image fun v : V => ({{v}, {v}ᶜ} : Finset (Finset V))).Nonempty := by
     rw [← card_pos, card_singletonCuts h2]
@@ -337,12 +366,6 @@ theorem corollary2 (hcov : Covers Q) {r : ℝ} (hr : ratioStar Q = some r) : 2 �
   exact hC.2.2 {v} (isNonemptyCut_singleton h2 v) hb
 
 /-! ### Observations 5 and 6 -/
-
-/-- A quartet tree puts at most four good edges in a cut. -/
-theorem goodIn_le (q : QuartetTree V) (S : Finset V) : goodIn q S ≤ 4 := by
-  obtain ⟨-, h1, h2, -, h4, -, -⟩ := cases_quartetTree S q
-  rw [goodIn_eq_ite]
-  split_ifs <;> first | omega | (exfalso; tauto)
 
 /-- The good edges of `G(Q)` between two sets of taxa, quartet tree by quartet tree. -/
 theorem sum_goodEdge_eq (Q : Finset (QuartetTree V)) (A B : Finset V) :
@@ -387,11 +410,33 @@ theorem goodEdgeCount_eq (Q : Finset (QuartetTree V)) : goodEdgeCount Q = 4 * Q.
   push_cast
   ring
 
-/-- A cut contains at most all the good edges. -/
+/-- A cut contains at most all the good edges of `G(Q)`, `|E_g|` of them (the proof of
+Observation 5): its good edges are among them, counted once each way. -/
+theorem good_le_goodEdgeCount (Q : Finset (QuartetTree V)) (S : Finset V) :
+    (good Q S : ℝ) ≤ goodEdgeCount Q := by
+  have hnn : ∀ x y, 0 ≤ goodEdge (qWeight Q) x y := fun x y =>
+    sum_nonneg fun q _ => by unfold qWeight; split_ifs <;> norm_num
+  have h1 := good_eq_sum_goodEdge Q S
+  have h2 := good_eq_sum_goodEdge Q Sᶜ
+  rw [good_compl, compl_compl] at h2
+  have hsplit : ∑ x, ∑ y, goodEdge (qWeight Q) x y =
+      ∑ x ∈ S, ∑ y, goodEdge (qWeight Q) x y + ∑ x ∈ Sᶜ, ∑ y, goodEdge (qWeight Q) x y :=
+    (sum_add_sum_compl S _).symm
+  have hA : ∑ x ∈ S, ∑ y ∈ Sᶜ, goodEdge (qWeight Q) x y ≤
+      ∑ x ∈ S, ∑ y, goodEdge (qWeight Q) x y :=
+    sum_le_sum fun x _ => sum_le_sum_of_subset_of_nonneg (subset_univ _) fun y _ _ => hnn x y
+  have hB : ∑ x ∈ Sᶜ, ∑ y ∈ S, goodEdge (qWeight Q) x y ≤
+      ∑ x ∈ Sᶜ, ∑ y, goodEdge (qWeight Q) x y :=
+    sum_le_sum fun x _ => sum_le_sum_of_subset_of_nonneg (subset_univ _) fun y _ _ => hnn x y
+  unfold goodEdgeCount
+  rw [hsplit]
+  linarith
+
+/-- A cut contains at most `|E_g| = 4|Q|` good edges. -/
 theorem good_le (Q : Finset (QuartetTree V)) (S : Finset V) : good Q S ≤ 4 * Q.card := by
-  calc good Q S = ∑ q ∈ Q, goodIn q S := rfl
-    _ ≤ ∑ _q ∈ Q, 4 := sum_le_sum fun q _ => goodIn_le q S
-    _ = 4 * Q.card := by rw [sum_const, smul_eq_mul, mul_comm]
+  have := good_le_goodEdgeCount Q S
+  rw [goodEdgeCount_eq] at this
+  exact_mod_cast this
 
 /-- A cut with a bad edge has edge ratio at most `|E_g| = 4|Q|` (the proof of Observation 5). -/
 theorem edgeRatio_le_four_mul {S : Finset V} (hS : 0 < bad Q S) :
@@ -439,25 +484,15 @@ theorem observation5_card_le_one (h1 : Fintype.card V ≤ 1) :
 cut: the returned cut, a maximum cut for the ratio `α`, is perfect. -/
 theorem observation6 {α : ℝ} (hα : 4 * (Q.card : ℝ) < α) {S : Finset V} (hS : IsNonemptyCut S)
     (hmax : IsMaxCut (weights Q α) S) : IsPerfect Q S ∧ HasPerfectCut Q := by
-  -- "By Observation 5 there is no cut with `ρ > 4|Q|`": without a perfect cut, `ρ(S) ≤ ρ* ≤ 4|Q| < α`,
-  -- so the nonempty maximum cut `S` would weigh less than the empty cut (Observation 3).
-  have hhas : HasPerfectCut Q := by
-    by_contra hnp
-    obtain ⟨r, hr, hr4⟩ := (observation5 (two_le_card_of_isNonemptyCut hS)).2 hnp
-    obtain ⟨C, hC, rfl⟩ := exists_isRatioOptimal_of_ratioStar hr
-    have hb := pos_bad_of_not_hasPerfectCut hnp hS
-    rw [goodEdgeCount_eq] at hr4
-    have h3 := observation3 hb (lt_of_le_of_lt ((hC.2.2 S hS hb).trans hr4) hα)
-    have := hmax ∅
-    linarith
-  -- "we obtain that the cut returned is a perfect cut": with a bad edge, `S` would have ratio at most
-  -- `4|Q| < α`, as in the proof of Observation 5, and weigh less than the empty cut.
+  -- "by Observation 5 there is no cut with `ρ > 4|Q|`, we obtain that the cut returned is a perfect
+  -- cut": with a bad edge, the returned cut would have ratio at most `4|Q| < α` (the bound of
+  -- Observation 5's proof), so it would weigh less than the empty cut (Observation 3).
   have hper : IsPerfect Q S := by
     by_contra h
     have hb : 0 < bad Q S := Nat.pos_of_ne_zero h
     have h3 := observation3 hb (lt_of_le_of_lt (edgeRatio_le_four_mul hb) hα)
     have := hmax ∅
     linarith
-  exact ⟨hper, hhas⟩
+  exact ⟨hper, S, hS, hper⟩
 
 end Qmc

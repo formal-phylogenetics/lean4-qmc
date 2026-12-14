@@ -21,8 +21,10 @@ cor:2	corollary	1	obs:4,cor:2:count
 obs:5	observation	1	
 obs:6	observation	1	obs:2,obs:5
 # Observation 7: "Since we end this search when the interval is of size at most eps and there is a
-# nonempty cut in the interval"; the text before the listing names Observations 2 and 3 for the search.
-obs:7	observation	1	obs:2,obs:3
+# nonempty cut in the interval"; before the listing, "In the first phase, by Observations 6 and 4 we
+# find the space boundaries and at the second phase, by Observations 2 and 3 we perform the binary
+# search in that space".
+obs:7	observation	1	obs:2,obs:3,obs:4,obs:6
 cor:3	corollary	1	
 alg:pmc:step3	remark	0	
 s2.5:fig6	example	0	

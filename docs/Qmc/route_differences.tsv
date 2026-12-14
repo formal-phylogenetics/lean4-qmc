@@ -1,11 +1,8 @@
 # Differences between the results that the formal proofs use and those that the paper's proofs cite,
 # each with its reason (route_check.py check docs/Qmc/paper_routes.tsv --accept this file).
 obs:4	+obs:1:sum	The proof's "each such quartet adds to C_s the two good edges (a, v) and (b, v) and the bad edge (c, v)" is the deferred case of Observation 1, summed over the quartets with v.
-obs:5	+obs:1	"Since there is no perfect cut, any cut contains at least a single bad edge and we get rho* <= 4|Q|" uses that a cut holds at most 4|Q| good edges, four for each quartet at most (Observation 1).
-obs:6	-obs:2	The paper cites Observation 2 for the converse, that a cut of ratio above alpha makes the maximum cut nonempty; the conclusion does not need it.
+obs:6	-obs:2	The paper cites Observation 2 for the other direction, that a cut of ratio above alpha makes the maximum cut nonempty; the conclusion, that the returned cut is perfect, does not need it.
 obs:6	+obs:3	"we obtain that the cut returned is a perfect cut": a nonempty maximum cut of ratio below alpha would weigh less than the empty cut, Observation 3.
-obs:6	+obs:1	The returned cut itself is perfect: with a bad edge its ratio would be at most 4|Q|, the bound in Observation 5's proof, from Observation 1.
-obs:7	+obs:5	|E_g| = 4|Q| (Observation 5): the doubling of step 2 runs while alpha <= |E_g|.
-obs:7	+obs:1	When the doubling ends above |E_g| (step 3, E6 of the report), a cut holds at most 4|Q| good edges (Observation 1): the argument that the paper does not give for these runs.
-obs:7	+cor:2	rho* >= 2 (Corollary 2): when the first MaxCut, at alpha = 2, returns the empty cut, rho* = 2 and the bisection on [1, 2] finds a cut for eps < 1 (E6).
+obs:7	+cor:2	The lower end of the search, which the paper takes from Observation 4: rho* >= 2 (Corollary 2, from Observation 4) gives a nonempty cut at the first midpoint 3/2 when the first MaxCut, at alpha = 2, returns the empty cut (E6).
 cor:3	+obs:5	|E_g| = 4|Q| (Observation 5) turns the bound of the doubling, alpha <= |E_g|, into O(log |Q|).
+obs:7	-obs:6	Departure: the paper takes the upper end of the search from Observation 6 (step 3, "return the perfect cut found"), but that cut is found at alpha <= |E_g|, where Observation 6 says nothing, and can have a bad edge (E5, Qmc.Examples.step3_not_perfect); for the runs that end at step 3 the proof shows that the returned cut has one bad edge and ratio rho* (E6).

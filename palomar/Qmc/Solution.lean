@@ -53,8 +53,8 @@ theorem observation4 {V : Type*} [Fintype V] [DecidableEq V] {Q : Finset (Quarte
 
 /-- **Corollary 2** (p. 708). -/
 theorem corollary2 {V : Type*} [Fintype V] [DecidableEq V] {Q : Finset (QuartetTree V)}
-    (hcov : Covers Q) {r : ℝ} (hr : ratioStar Q = some r) : 2 ≤ r := by
-  exact Qmc.corollary2 hcov hr
+    {r : ℝ} (hr : ratioStar Q = some r) : 2 ≤ r := by
+  exact Qmc.corollary2 hr
 
 /-- **Observation 5** (p. 708). -/
 theorem observation5 {V : Type*} [Fintype V] [DecidableEq V] (Q : Finset (QuartetTree V))

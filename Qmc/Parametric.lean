@@ -60,29 +60,6 @@ theorem not_hasPerfectCut_of_ratioStar {r : ℝ} (hr : ratioStar Q = some r) :
   split_ifs at hr with hc
   exact hc.2
 
-/-- Without a perfect cut, and with a nonempty cut, every taxon is a taxon of a quartet tree of `Q`:
-the singleton cut of a taxon in no quartet tree would be perfect. -/
-theorem covers_of_not_hasPerfectCut (hnp : ¬ HasPerfectCut Q) {S : Finset V}
-    (hS : IsNonemptyCut S) : Covers Q := by
-  intro v
-  have hv : IsNonemptyCut ({v} : Finset V) := by
-    refine ⟨singleton_nonempty v, ?_⟩
-    obtain ⟨⟨x, hx⟩, ⟨y, hy⟩⟩ := hS
-    by_cases hxv : x = v
-    · refine ⟨y, mem_compl.2 fun hyv => (mem_compl.1 hy) ?_⟩
-      rw [mem_singleton.1 hyv, ← hxv]
-      exact hx
-    · exact ⟨x, mem_compl.2 fun h => hxv (mem_singleton.1 h)⟩
-  obtain ⟨q, hq, hpos⟩ :=
-    exists_ne_zero_of_sum_ne_zero (pos_bad_of_not_hasPerfectCut hnp hv).ne'
-  unfold badIn at hpos
-  obtain ⟨⟨x, y⟩, hp⟩ := card_ne_zero.1 hpos
-  simp only [mem_filter, mem_product, mem_singleton] at hp
-  obtain ⟨⟨rfl, -⟩, hxy⟩ := hp
-  refine ⟨q, hq, ?_⟩
-  unfold QuartetTree.taxa
-  exact mem_sup.2 ⟨{x, y}, hxy, mem_insert_self _ _⟩
-
 /-- Observation 2 at a cut that is not a nonempty cut: if MaxCut at `α > 0` returns `∅` or every
 taxon, every cut with a bad edge has ratio at most `α`. -/
 theorem edgeRatio_le_of_isMaxCut_of_not_isNonemptyCut {α : ℝ} (hα : 0 < α) {S : Finset V}
@@ -261,9 +238,17 @@ theorem bisection_spec (maxCut : (V → V → ℝ) → Finset V)
 /-- **Observation 7** (`obs:7`). If MaxCut at steps 2b and 6c returns the maximum cut in `G`, the
 algorithm above returns a cut `C` with `|ρ(C) - ρ*| < ε`. For `0 < ε < 1`, and when `ρ*` is defined
 (no perfect cut); the cut returned is nonempty and has a bad edge, so that `ρ(C)` is defined. For
-`ε ≥ 1` no cut may be returned (`Qmc.Examples.observation7_false`). The paper's argument covers the
-bisection; when the doubling ends above `|E_g|` (step 3), the returned cut has one bad edge and ratio
-`ρ*`, an argument the paper does not give. -/
+`ε ≥ 1` no cut may be returned (`Qmc.Examples.observation7_false`).
+
+The proof follows the paper's: the doubling brackets `ρ*` (Observations 2 and 3, with Corollary 2 for
+the lower end), and the bisection ends with an interval of width at most `ε` holding a nonempty cut.
+Departure from the paper: the paper takes the upper end of the search from Observation 6, and step 3
+returns "the perfect cut found"; but that cut was found at `α ≤ |E_g|`, where Observation 6 says
+nothing, and it can have a bad edge (`Qmc.Examples.step3_not_perfect`). For the runs that end at
+step 3 the proof shows instead that every cut of nonnegative weight at the last `α` has one bad edge,
+as does a cut of ratio `ρ*`, so that the returned cut has ratio `ρ*`. When the first MaxCut, at
+`α = 2`, returns the empty cut, there is no nonempty cut in the interval `[1, 2]` yet; `ρ* = 2` by
+Corollary 2, and with `ε < 1` the first midpoint, `3/2`, gives one. -/
 theorem observation7 (maxCut : (V → V → ℝ) → Finset V)
     (hmc : ∀ α, 0 < α → IsMaxCut (weights Q α) (maxCut (weights Q α)))
     {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) {r : ℝ} (hr : ratioStar Q = some r) :
@@ -271,7 +256,7 @@ theorem observation7 (maxCut : (V → V → ℝ) → Finset V)
       |edgeRatio Q C - r| < ε := by
   have hnp := not_hasPerfectCut_of_ratioStar hr
   obtain ⟨Cs, hCs, hCsr⟩ := exists_isRatioOptimal_of_ratioStar hr
-  have hr2 : 2 ≤ r := corollary2 (covers_of_not_hasPerfectCut hnp hCs.1) hr
+  have hr2 : 2 ≤ r := corollary2 hr
   have hEg : goodEdgeCount Q = 4 * Q.card := goodEdgeCount_eq Q
   have hQ1 : (1 : ℝ) ≤ Q.card := by
     exact_mod_cast (nonempty_of_sum_ne_zero hCs.2.1.ne').card_pos

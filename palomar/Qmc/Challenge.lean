@@ -54,7 +54,7 @@ assignments of states to the vertices that agree with the character (`parsimonyS
 * `corollary1`: when `G(Q)` has no perfect cut and `C*` is the only cut of largest ratio, it is the
   maximum cut for every `α` below `ρ*` close enough to it.
 * `observation4`, `corollary2`: when every taxon is in a quartet tree of `Q`, singleton cuts have ratio
-  `2`, so `ρ* ≥ 2`.
+  `2`; and `ρ* ≥ 2` wherever it is defined.
 * `observation5`: `G(Q)` has `4|Q|` good edges, and, on two taxa or more, `ρ*` is defined and at most
   `4|Q|` iff `G(Q)` has no perfect cut.
 * `observation6`: for `α > 4|Q|`, a nonempty maximum cut is perfect.
@@ -493,7 +493,7 @@ theorem observation4 {V : Type*} [Fintype V] [DecidableEq V] {Q : Finset (Quarte
 
 /-- **Corollary 2** (p. 708). -/
 theorem corollary2 {V : Type*} [Fintype V] [DecidableEq V] {Q : Finset (QuartetTree V)}
-    (hcov : Covers Q) {r : ℝ} (hr : ratioStar Q = some r) : 2 ≤ r := by
+    {r : ℝ} (hr : ratioStar Q = some r) : 2 ≤ r := by
   sorry
 
 /-- **Observation 5** (p. 708). -/
