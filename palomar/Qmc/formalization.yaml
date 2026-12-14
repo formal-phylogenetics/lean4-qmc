@@ -18,10 +18,11 @@ project:
     and the Claim that consistent splits rebuild a tree consistent with the quartets; Observation 8
     on MRP; the measures of accuracy; and the examples of Figs. 2, 4-8 and 10. Statements false as
     printed are proved in their closest correct form, each with a counterexample to the printed one:
-    Observation 7 for a precision below 1 (it fails at 1 and above), step 3 of Parametric MaxCut
+    Observation 7 for a precision below 1, and for every precision when the first MaxCut returns a
+    nonempty cut (it fails at 1 and above otherwise), step 3 of Parametric MaxCut
     (which can return a cut with a bad edge as perfect), and the claims of Section 2.6 on Fig. 10
     (where Parametric MaxCut returns a split of the tree; the phenomenon the section describes is
-    shown on another tree). The paper's proofs cite no result; its citations give context and are
+    shown on another tree and on Moan and Rusinko's linked system). The paper's proofs cite no result; its citations give context and are
     not formalized.
   authors:
     - "The-Anh Vu-Le"
@@ -55,13 +56,13 @@ sources:
 related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
     relationship: "builds-on"
-    note: "Trees as split families, quartet trees, X-trees, and the divide and conquer framework of Quartet MaxCut (Phylogenetics/Tree/Amalgamation/: the quartet graph, the cases of a quartet after a split, the subproblems with an artificial taxon and their join), which this paper introduces and lean4-tree-qmc also uses."
+    note: "Trees as split families, quartet trees, X-trees, and the divide and conquer framework of Quartet MaxCut (Phylogenetics/Tree/Amalgamation/: the quartet graph, the cases of a quartet after a split, the subproblems with an artificial taxon and their join), which this paper introduces."
   - id: "https://github.com/formal-phylogenetics/lean4-phylo-combinatorics"
     relationship: "builds-on"
     note: "The library of the hub of the combinatorics of phylogenetic trees."
   - id: "https://github.com/formal-phylogenetics/lean4-tree-qmc"
     relationship: "other"
-    note: "The formalization of TREE-QMC (Han, Molloy 2023), which restated QMC's quartet graph and framework as TREE-QMC's supplement describes them; that framework moved to lean4-phylogenetics, which this formalization uses. It formalizes none of QMC's observations, Parametric MaxCut or the Claim."
+    note: "The formalization of TREE-QMC (Han, Molloy 2023), which states QMC's quartet graph and framework as TREE-QMC's supplement describes them. It formalizes none of QMC's observations, Parametric MaxCut or the Claim."
 
 status:
   scope: >-
@@ -84,9 +85,9 @@ automation:
     - method: "agent"
       models: ["claude-opus-5-5"]
       framework: "Claude Code 2.1.346 (VS Code extension, Claude Agent SDK)"
-      tool_setup: "TOOL_SETUP"
+      tool_setup: "The formalize-math-paper skill 4.8.1 (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and 13 sub-agents that proved the parts of the paper, reviewed the statements and the proofs, surveyed the literature, checked the findings of the report, and explored follow-up work."
       cost:
-        wall_time: "WALL_TIME"
+        wall_time: "1.9 hours elapsed (2026-12-14 07:40 to 09:34 UTC-8) to the audited formalization; 2.8 hours of sub-agent working time; tokens: 1.5 M output, 3.8 M input, 312 M cache reads"
         spend_usd: "not tracked"
         hardware: "local machine for Lean; models via API"
       prompting_notes: "One prompt invoking the formalize-math-paper skill on the paper. The maintainer decided the setup questions (the framework moves up to lean4-phylogenetics, parsimony stays in this repository, one repository per paper) and agreed to formalize the closest correct versions of the statements found false."

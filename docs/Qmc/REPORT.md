@@ -19,8 +19,8 @@ Status of the formalization:
   agreed with the maintainer.
 - The paper's proofs use no cited result (Section 2). The divide and conquer framework that the
   paper introduces, the quartet graph, the four cases of a quartet after a split and the join at the
-  artificial taxa, is in the library `Phylogenetics` (`Phylogenetics/Tree/Amalgamation/`), which
-  lean4-tree-qmc also uses; the parsimony score of Observation 8 is in [`Qmc/Basic/`](../../Qmc/Basic).
+  artificial taxa, is in the library `Phylogenetics` (`Phylogenetics/Tree/Amalgamation/`); the
+  parsimony score of Observation 8 is in [`Qmc/Basic/`](../../Qmc/Basic).
 - `lake build` succeeds with no `sorry` outside the Challenge, no `axiom` and no `native_decide`;
   [`scripts/Audit.lean`](../../scripts/Audit.lean) checks that every declaration of the library, of the Solution and of the
   required libraries depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound).
