@@ -259,6 +259,7 @@ meta def paperResults : List (String × Name) :=
    ("fig:10:maxcut", ``Qmc.Examples.fig10_maxCut_four),
    ("s2.6:naive-pmc", ``Qmc.Examples.fig10_pmc),
    ("s2.6:naive-pmc", ``Qmc.Examples.fig10_pmc_coarse),
+   ("s2.6:naive-pmc", ``Qmc.Examples.snow_obstacle),
    ("obs:8", ``Qmc.observation8),
    ("obs:8:mrp", ``Qmc.mrpScore_eq),
    ("obs:8:mrp", ``Qmc.mrpScore_le_iff),
