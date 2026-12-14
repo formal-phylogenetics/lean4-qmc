@@ -439,14 +439,25 @@ theorem observation5_card_le_one (h1 : Fintype.card V ≤ 1) :
 cut: the returned cut, a maximum cut for the ratio `α`, is perfect. -/
 theorem observation6 {α : ℝ} (hα : 4 * (Q.card : ℝ) < α) {S : Finset V} (hS : IsNonemptyCut S)
     (hmax : IsMaxCut (weights Q α) S) : IsPerfect Q S ∧ HasPerfectCut Q := by
-  -- A returned cut with a bad edge would have ratio at most `4|Q| < α` (as in Observation 5), so it
-  -- would weigh less than the empty cut (Observation 3): the cut returned is perfect.
+  -- "By Observation 5 there is no cut with `ρ > 4|Q|`": without a perfect cut, `ρ(S) ≤ ρ* ≤ 4|Q| < α`,
+  -- so the nonempty maximum cut `S` would weigh less than the empty cut (Observation 3).
+  have hhas : HasPerfectCut Q := by
+    by_contra hnp
+    obtain ⟨r, hr, hr4⟩ := (observation5 (two_le_card_of_isNonemptyCut hS)).2 hnp
+    obtain ⟨C, hC, rfl⟩ := exists_isRatioOptimal_of_ratioStar hr
+    have hb := pos_bad_of_not_hasPerfectCut hnp hS
+    rw [goodEdgeCount_eq] at hr4
+    have h3 := observation3 hb (lt_of_le_of_lt ((hC.2.2 S hS hb).trans hr4) hα)
+    have := hmax ∅
+    linarith
+  -- "we obtain that the cut returned is a perfect cut": with a bad edge, `S` would have ratio at most
+  -- `4|Q| < α`, as in the proof of Observation 5, and weigh less than the empty cut.
   have hper : IsPerfect Q S := by
     by_contra h
     have hb : 0 < bad Q S := Nat.pos_of_ne_zero h
     have h3 := observation3 hb (lt_of_le_of_lt (edgeRatio_le_four_mul hb) hα)
     have := hmax ∅
     linarith
-  exact ⟨hper, S, hS, hper⟩
+  exact ⟨hper, hhas⟩
 
 end Qmc
