@@ -1,0 +1,30 @@
+{
+  "challenge_module": "Qmc.Challenge",
+  "solution_module": "Qmc.Solution",
+  "theorem_names": [
+    "QmcChallenge.observation1",
+    "QmcChallenge.observation2",
+    "QmcChallenge.observation3",
+    "QmcChallenge.corollary1",
+    "QmcChallenge.observation4",
+    "QmcChallenge.corollary2",
+    "QmcChallenge.observation5",
+    "QmcChallenge.observation6",
+    "QmcChallenge.observation7",
+    "QmcChallenge.observation7_false",
+    "QmcChallenge.corollary3",
+    "QmcChallenge.exists_nonsingleton",
+    "QmcChallenge.terminates",
+    "QmcChallenge.claim",
+    "QmcChallenge.observation8",
+    "QmcChallenge.mrpScore_eq",
+    "QmcChallenge.fig4"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -6,12 +6,21 @@ public meta import Lean.DocString
 -- traversal (the module system hides them from a plain `import`): every module of `Qmc/`
 -- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no
 -- Challenge, which holds a copy of the paper's definitions under the library's names. Generate the
--- lines with
---   { find Qmc -name '*.lean'; cd palomar && find . -name Solution.lean; } |
---     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
--- and before them the modules of the libraries this repository requires, Phylogenetics and
--- PhyloCombinatorics (lean4-phylogenetics, docs/CONVENTIONS.md, Section 3), from their sources in
--- `.lake/packages`.
+-- lines, with those of the libraries this repository requires (Phylogenetics and PhyloCombinatorics,
+-- lean4-phylogenetics, docs/CONVENTIONS.md, Section 3), with `python3 scripts/gen_audit.py`, from
+-- the template scripts/Audit.lean.in.
+import all Qmc.Algorithm
+import all Qmc.Basic.Combinatorics.SimpleGraph.Parsimony
+import all Qmc.Bridge
+import all Qmc.Defs
+import all Qmc.Evaluation
+import all Qmc.Examples
+import all Qmc.Graph
+import all Qmc.MRP
+import all Qmc.Parametric
+import all Qmc.Ratio
+import all Qmc.ShortQuartets
+import all Qmc.Solution
 import all Phylogenetics
 import all Phylogenetics.Coalescent.Absorption
 import all Phylogenetics.Coalescent.BinaryForest
@@ -164,18 +173,6 @@ import all Phylogenetics.Tree.Splits
 import all Phylogenetics.Tree.SplitsEquivalence
 import all Phylogenetics.Tree.XTree
 import all PhyloCombinatorics
-import all Qmc.Algorithm
-import all Qmc.Basic.Combinatorics.SimpleGraph.Parsimony
-import all Qmc.Bridge
-import all Qmc.Defs
-import all Qmc.Evaluation
-import all Qmc.Examples
-import all Qmc.Graph
-import all Qmc.MRP
-import all Qmc.Parametric
-import all Qmc.Ratio
-import all Qmc.ShortQuartets
-import all Qmc.Solution
 
 /-!
 # Axiom and dependency audit
