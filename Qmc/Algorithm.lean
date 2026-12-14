@@ -478,4 +478,161 @@ theorem claim (maxCut : MaxCutProc) (ε : ℝ) {Q : Finset (QuartetTree V)}
     ∃ T, qmcPMC maxCut ε Q = some T ∧ IsUnrootedTree T ∧ ∀ q ∈ Q, Displays T q :=
   claim_divide (pmcDivide maxCut ε) hcons hsteps
 
+/-! ### The hypotheses of the Claim can be met -/
+
+open scoped Classical in
+/-- A divide step that returns a split consistent with the quartet trees (`SplitConsistent`) when
+there is one. -/
+def consistentDivide : Divide := fun {_} _ _ Q =>
+  if h : ∃ E, SplitConsistent Q E then some h.choose else none
+
+/-- A tree that displays every quartet tree of a nonempty `Q` has a split consistent with `Q`: a side
+that traces a cherry of one of them has two of its taxa, and its complement the other two. -/
+theorem exists_splitConsistent {Q : Finset (QuartetTree V)} {T : Finset (Finset V)}
+    (hT : IsUnrootedTree T) (hTQ : ∀ q ∈ Q, Displays T q) (hQ : Q.Nonempty) :
+    ∃ E, SplitConsistent Q E := by
+  obtain ⟨q, hq⟩ := hQ
+  obtain ⟨A, hA, hAq⟩ := hTQ q hq
+  have h1 := q.card_of_mem hAq
+  have h2 := q.card_of_mem (q.sdiff_mem hAq)
+  have hsub : q.taxa \ (A ∩ q.taxa) ⊆ Aᶜ := fun x hx => by
+    rw [mem_sdiff, mem_inter] at hx
+    exact mem_compl.2 fun h => hx.2 ⟨h, hx.1⟩
+  have hA2 := card_le_card (inter_subset_left (s₁ := A) (s₂ := q.taxa))
+  have hAc2 := card_le_card hsub
+  exact ⟨A, by omega, by omega, T, hT, hA, hTQ⟩
+
+/-- Two compatible sides `A` and `E`, with two taxa of a quartet tree in `A` and at most one outside
+`E`, are nested: `A` lies inside `E`, or `A` and `E` cover the species. -/
+theorem subset_or_union_eq_univ_of_compatible {A E : Finset V}
+    (hAE : A ⊆ E ∨ E ⊆ A ∨ Disjoint A E ∨ A ∪ E = univ) {q : QuartetTree V}
+    (hAq : (A ∩ q.taxa).card = 2) (hq : (q.taxa \ E).card ≤ 1) : A ⊆ E ∨ A ∪ E = univ := by
+  have hc := card_sdiff_add_card_inter q.taxa E
+  rw [q.card_taxa] at hc
+  rcases hAE with h | h | h | h
+  · exact Or.inl h
+  · have := card_le_card (show q.taxa ∩ E ⊆ A ∩ q.taxa from fun x hx =>
+      mem_inter.2 ⟨h (mem_inter.1 hx).2, (mem_inter.1 hx).1⟩)
+    omega
+  · have := card_le_card (show A ∩ q.taxa ⊆ q.taxa \ E from fun x hx =>
+      mem_sdiff.2 ⟨(mem_inter.1 hx).2, disjoint_left.1 h (mem_inter.1 hx).1⟩)
+    omega
+  · exact Or.inr h
+
+/-- The species that a taxon of the subproblem on `E` stands for, with the species `e₀` for its
+artificial taxon. -/
+def ofSide (E : Finset V) (e₀ : V) : Option E → V := fun z => z.elim e₀ Subtype.val
+
+omit [Fintype V] [DecidableEq V] in
+/-- With a species `e₀` outside `E` for the artificial taxon, the taxa of the subproblem on `E`
+stand for distinct species. -/
+theorem ofSide_injective {E : Finset V} {e₀ : V} (he₀ : e₀ ∉ E) :
+    Function.Injective (ofSide E e₀) := by
+  rintro (_ | ⟨x, hx⟩) (_ | ⟨y, hy⟩) h
+  · rfl
+  · change e₀ = y at h
+    exact absurd (h ▸ hy) he₀
+  · change x = e₀ at h
+    exact absurd (h ▸ hx) he₀
+  · change x = y at h
+    subst h
+    rfl
+
+/-- A side `A` inside `E`, or covering the species with `E`, holds a species exactly when it holds
+the species that the subproblem on `E` reads it as: itself inside `E`, and `e₀`, outside `E`,
+otherwise. -/
+theorem ofSide_toSide_mem_iff {E A : Finset V} {e₀ : V} (he₀ : e₀ ∉ E)
+    (hA : A ⊆ E ∨ A ∪ E = univ) (x : V) : ofSide E e₀ (toSide E x) ∈ A ↔ x ∈ A := by
+  by_cases hx : x ∈ E
+  · rw [toSide_of_mem hx]
+    rfl
+  · rw [toSide_of_not_mem hx]
+    change e₀ ∈ A ↔ x ∈ A
+    rcases hA with h | h
+    · exact iff_of_false (fun h' => he₀ (h h')) (fun h' => hx (h h'))
+    · exact iff_of_true ((mem_union.1 (h ▸ mem_univ e₀)).resolve_right he₀)
+        ((mem_union.1 (h ▸ mem_univ x)).resolve_right hx)
+
+/-- A tree with the side `E` that displays a quartet tree with at most one taxon outside `E` displays
+its reading in the subproblem on `E`, once restricted to the taxa of the subproblem with a species
+`e₀` outside `E` for the artificial taxon: the side that displays the quartet tree is nested with
+`E`, so that it holds `e₀` exactly when it holds the taxon outside `E`. -/
+theorem displays_pullTree_ofSide {T : Finset (Finset V)} (hT : IsUnrootedTree T) {E : Finset V}
+    (hE : E ∈ T) {e₀ : V} (he₀ : e₀ ∉ E) {q : QuartetTree V} (hq : (q.taxa \ E).card ≤ 1)
+    (hd : Displays T q) {r : QuartetTree (Option E)} (hr : IsLift E r q) :
+    Displays (pullTree (ofSide E e₀) T) r := by
+  rw [displays_pullTree_iff (ofSide_injective he₀)]
+  obtain ⟨A, hA, hAq⟩ := hd
+  have key := ofSide_toSide_mem_iff he₀
+    (subset_or_union_eq_univ_of_compatible (hT.compatible hA hE) (q.card_of_mem hAq) hq)
+  have hr' : r.val = q.val.image (image (toSide E)) := hr
+  refine ⟨A, hA, ?_⟩
+  rw [QuartetTree.map_taxa, QuartetTree.map_val, hr.taxa, hr', image_image, image_image]
+  refine mem_image.2 ⟨A ∩ q.taxa, hAq, ?_⟩
+  ext y
+  simp only [Function.comp, image_image, mem_image, mem_inter]
+  constructor
+  · rintro ⟨x, ⟨hxA, hxq⟩, rfl⟩
+    exact ⟨(key x).2 hxA, x, hxq, rfl⟩
+  · rintro ⟨hyA, x, hxq, rfl⟩
+    exact ⟨x, ⟨(key x).1 hyA, hxq⟩, rfl⟩
+
+/-- A tree with the side `E` that displays the quartet trees `Q` displays those of the subproblem on
+`E`, once restricted to its taxa with a species `e₀` outside `E` for the artificial taxon. -/
+theorem displays_subQuartets {T : Finset (Finset V)} (hT : IsUnrootedTree T) {E : Finset V}
+    (hE : E ∈ T) {e₀ : V} (he₀ : e₀ ∉ E) {Q : Finset (QuartetTree V)}
+    (hTQ : ∀ q ∈ Q, Displays T q) :
+    ∀ r ∈ subQuartets E Q, Displays (pullTree (ofSide E e₀) T) r := by
+  intro r hr
+  obtain ⟨q, hq, hq₁, hrq⟩ := (mem_filter.1 hr).2
+  exact displays_pullTree_ofSide hT hE he₀ hq₁ (hTQ q hq) hrq
+
+/-- The hypotheses of the Claim can be met: on quartet trees that an unrooted tree satisfies, the
+divide step that picks a consistent split finds one at every step. -/
+theorem everyStep_consistentDivide {Q : Finset (QuartetTree V)}
+    (hcons : ∃ T, IsUnrootedTree T ∧ ∀ q ∈ Q, Displays T q) :
+    EveryStep consistentDivide SplitConsistent V Q := by
+  -- Each subproblem has fewer taxa, and the restriction of a tree with the split displays its
+  -- quartet trees.
+  suffices H : ∀ n {U : Type} [Fintype U] [DecidableEq U] (Q : Finset (QuartetTree U)),
+      Fintype.card U ≤ n → (∃ T, IsUnrootedTree T ∧ ∀ q ∈ Q, Displays T q) →
+        EveryStep consistentDivide SplitConsistent U Q from H _ Q le_rfl hcons
+  intro n
+  induction n with
+  | zero =>
+    intro U _ _ Q hU hcons
+    by_cases hQ : Q = ∅
+    · exact .empty hQ
+    · obtain ⟨q, -⟩ := ne_empty_iff_nonempty.1 hQ
+      have := card_le_univ q.taxa
+      rw [q.card_taxa] at this
+      omega
+  | succ m ih =>
+    intro U _ _ Q hU ⟨T, hT, hTQ⟩
+    by_cases hQ : Q = ∅
+    · exact .empty hQ
+    have hex := exists_splitConsistent hT hTQ (ne_empty_iff_nonempty.1 hQ)
+    have hd : consistentDivide Q = some hex.choose := dite_eq_left hex
+    obtain ⟨hE2, hEc2, T', hT', hET', hdT'⟩ := hex.choose_spec
+    set E := hex.choose
+    have hc := card_add_card_compl E
+    obtain ⟨x, hx⟩ := card_pos.1 (show 0 < E.card by omega)
+    obtain ⟨y, hy⟩ := card_pos.1 (show 0 < Eᶜ.card by omega)
+    have hx' : x ∉ Eᶜ := by simpa using hx
+    have hy' : y ∉ E := mem_compl.1 hy
+    refine .step hd hex.choose_spec (ih _ ?_ ⟨pullTree (ofSide E y) T',
+      pullTree_isUnrootedTree (ofSide_injective hy') hT' ?_,
+      displays_subQuartets hT' hET' hy' hdT'⟩) (ih _ ?_ ⟨pullTree (ofSide Eᶜ x) T',
+      pullTree_isUnrootedTree (ofSide_injective hx') hT' ?_,
+      displays_subQuartets hT' (hT'.compl_mem hET') hx' hdT'⟩) <;>
+    · rw [Fintype.card_option, Fintype.card_coe]
+      omega
+
+/-- QMC with a divide step that picks consistent splits returns a tree consistent with every
+consistent set of quartet trees (the Claim, with its hypotheses met). -/
+theorem qmc_consistentDivide {Q : Finset (QuartetTree V)}
+    (hcons : ∃ T, IsUnrootedTree T ∧ ∀ q ∈ Q, Displays T q) :
+    ∃ T, qmc consistentDivide Q = some T ∧ IsUnrootedTree T ∧ ∀ q ∈ Q, Displays T q :=
+  claim_divide consistentDivide hcons (everyStep_consistentDivide hcons)
+
 end Qmc

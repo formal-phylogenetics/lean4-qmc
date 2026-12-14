@@ -3,6 +3,7 @@ module
 public import Qmc.Basic.Combinatorics.SimpleGraph.Parsimony
 public import Phylogenetics.Tree.SplitsEquivalence
 public import Phylogenetics.Tree.Splits
+public import Mathlib.Combinatorics.SimpleGraph.Star
 
 /-!
 # Matrix Representation with Parsimony on quartets (Snir, Rao 2010, Section 3, Observation 8)
@@ -284,5 +285,17 @@ theorem mrpScore_le_iff {W' : Type*} [Fintype W'] [DecidableEq W'] {T : SimpleGr
   have h := mrpScore_eq hT Q
   have h' := mrpScore_eq hT' Q
   omega
+
+/-- A phylogenetic tree over four taxa, the star with its centre unlabelled: the hypotheses of
+Observation 8 can be met. -/
+theorem isPhylogeneticTree_star :
+    IsPhylogeneticTree (SimpleGraph.starGraph (4 : Fin 5)) (Fin.castSucc : Fin 4 → Fin 5) := by
+  refine ⟨SimpleGraph.isTree_starGraph _, Fin.castSucc_injective _,
+    fun x => SimpleGraph.degree_starGraph_of_ne_center (Fin.castSucc_ne_last x), fun w hw => ?_⟩
+  by_cases h : w = 4
+  · subst h
+    rw [SimpleGraph.degree_starGraph_center] at hw
+    simp at hw
+  · exact Fin.exists_castSucc_eq.2 h
 
 end Qmc
