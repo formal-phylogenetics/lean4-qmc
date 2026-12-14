@@ -1,5 +1,7 @@
 # QMC (Snir, Rao 2010), in Lean
 
+[![Lean Action CI](https://github.com/formal-phylogenetics/lean4-qmc/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-phylogenetics/lean4-qmc/actions/workflows/lean_action_ci.yml)
+
 This repository is a Lean 4 formalization of Sagi Snir and Satish Rao (2010), "Quartets MaxCut: A
 Divide and Conquer Quartets Algorithm", IEEE/ACM Transactions on Computational Biology and
 Bioinformatics 7(4), 704-718, [doi:10.1109/TCBB.2008.133](https://doi.org/10.1109/TCBB.2008.133).
