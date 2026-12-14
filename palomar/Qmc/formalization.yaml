@@ -96,26 +96,41 @@ automation:
 fidelity:
   divergences: >-
     Statements (docs/Qmc/REPORT.md, Sections 3, 4 and 6): Observation 7 for a precision 0 < eps < 1,
-    with a counterexample for eps >= 1 (E6); Observation 5 on two taxa or more (E4); Observation 4
+    and for every eps > 0 when the first MaxCut returns a nonempty cut, with a counterexample for
+    eps >= 1 (E6); Observation 5 on two taxa or more (E4); Observation 4
     with every taxon in a quartet, the paper's "quartets over X" (E3); Corollary 1 read as: the
     maximum cut is C* for every alpha below rho* close enough to it, with C* the only cut of largest
     ratio and no perfect cut (E2); Corollary 3 as an explicit bound, O(log |Q|) for a fixed eps (E7);
     the caption of Fig. 10 for 0 < alpha < 4, and the claim that Parametric MaxCut returns the
-    erroneous cut refuted on Fig. 10 for eps < 1 and shown on another tree (E11); Observation 8 for
-    the characters that code quartets (E12); the RF rate as the average of the FP and FN rates for
-    trees with as many internal edges (E13). Step 3 of Parametric MaxCut, which returns "the perfect
-    cut found", is refuted (E5). Misprints read as intended: the cases of a quartet after a partition,
-    symmetric in the two parts (E1), and step 4 of QMC, any taxon of a quartet outside the part (E8).
-    Readings (Section 6): MaxCut is a parameter, and the results hold for every exact one; Parametric
+    erroneous cut refuted on Fig. 10 for eps < 1 and shown on other inputs (E10); Observation 8 for
+    the characters that code quartets (E11); the RF rate as the average of the FP and FN rates for
+    trees with as many internal edges (E12); the nonsingleton cuts of ratio at least 2 for a nonempty
+    set of quartets (E8). Step 3 of Parametric MaxCut, which returns "the perfect
+    cut found", is refuted (E5). The cases of a quartet after a partition are stated symmetrically in the
+    two parts, where the paper's deferred case names three taxa in one part (E1).
+    Readings (Section 6): step 4 of QMC passes on each quartet with three taxa in the part, whichever
+    taxon is outside, with that taxon replaced by the artificial one; MaxCut is a parameter, and the results hold for every exact one; Parametric
     MaxCut returns the last nonempty cut found; a subproblem's artificial taxon is the new element of
     an option type; QMC recurses with a budget of steps, returning nothing when it runs out, which a
     singleton cut can cause; "a split consistent with the quartets" is an internal edge of a tree
-    satisfying them; short quartets on split families. Proofs (Section 7): DEPARTURES
+    satisfying them; short quartets on split families. Proofs (Section 7): every proof follows the
+    paper's argument where the paper gives one, except the following, each forced by a gap or an error
+    of the paper's argument: the Claim is proved by induction on the recursion, since the paper's
+    induction on the number of splits needs the split found to be a split of the given tree (E9); and
+    Observation 7 is proved, for the runs that end at step 3, by showing that the returned cut has one
+    bad edge and ratio rho*, since the paper's appeal to Observation 6 there fails (E5, E6), and, when
+    the first MaxCut returns the empty cut, from Corollary 2, which places rho* at 2 (E6). Results the
+    paper states without proof (Observations 1, 3 and 8, the existence of nonsingleton cuts, the
+    termination of QMC) are proved by arguments of the formalization's own. The differences between the
+    results the formal proofs use and those the paper's proofs cite are recorded with their reasons in
+    docs/Qmc/route_differences.tsv.
 
 review:
   status: "agent-reviewed"
   reviewers:
-    - "REVIEWERS"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-14, before the proofs: every statement against the paper, with every counterexample and example value recomputed by brute force"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-14: the formal proofs against the paper's, and the routes of the proofs"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-14: the findings of the audit against the paper, with every number recomputed, and the report's account of the literature against the sources"
   notes: "No human has reviewed the formalization. AI agents reviewed every statement against the paper before the proofs were written and compared the formal proofs with the paper's; the route check compares the results each formal proof uses with those the paper's proofs cite; the Challenge is compared to the Solution by Comparator."
 
 alignment:

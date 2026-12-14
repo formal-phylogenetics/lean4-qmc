@@ -19,8 +19,9 @@ the graph `G(Q)` is a set `S` of taxa; `S` and `Sᶜ` are the same cut, the empt
 * The four cases of a quartet tree after a partition (`def:cases`): `Satisfies`, `Violates`,
   `Defers`, `IsUnaffectedBy`, on the quartet tree as an unordered pair of cherries; they are the
   ordered cases of `Phylogenetics.Amalgamation` for every way of writing it
-  (`satisfies_quartetTree_iff`, …). The paper defines them asymmetrically (satisfied when "exactly
-  `a` and `b` are in `X'`"); the partition is unordered, and they are formalized symmetrically.
+  (`satisfies_quartetTree_iff`, …). The paper's deferred case, `|{a, b, c, d} ∩ X'| = 3`, leaves
+  out a quartet tree with one taxon in `X'`, which is deferred for `X̄'`; the cases are stated
+  symmetrically in the two parts.
 * **Observation 1** (`observation1`) and the count it gives (`good_eq`, `bad_eq`).
 * **Eq. 1** (`eq1_maxCut`): the objective of a cut is its weight when good edges weigh `1` and bad
   edges `-α`.
