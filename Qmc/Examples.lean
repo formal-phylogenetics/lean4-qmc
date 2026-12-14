@@ -44,14 +44,16 @@ theorem isUnrootedTree_of_laws {T : Finset (Finset V)} (h2 : 2 ≤ Fintype.card 
   (isUnrootedTree_iff h2 T).2 ⟨fun A hA => (hne A hA).1, fun A hA => (hne A hA).2.1,
     fun A hA => (hne A hA).2.2, hs, hc⟩
 
-/-- The good edges of `ab|cd` in the cut `S`: `|S ∩ {a,b}| |Sᶜ ∩ {c,d}| + |S ∩ {c,d}| |Sᶜ ∩ {a,b}|`. -/
+/-- The good edges of `ab|cd` in the cut `S`:
+`|S ∩ {a,b}| |Sᶜ ∩ {c,d}| + |S ∩ {c,d}| |Sᶜ ∩ {a,b}|`. -/
 theorem goodIn_quartetTree (S : Finset V) {a b c d : V} (h : ({a, b, c, d} : Finset V).card = 4) :
     goodIn (quartetTree a b c d h) S =
       (S ∩ {a, b}).card * (Sᶜ ∩ {c, d}).card + (S ∩ {c, d}).card * (Sᶜ ∩ {a, b}).card := by
   obtain ⟨-, hac, had, hbc, hbd, -⟩ := ne_of_card_four h
   exact goodIn_eq_of_val (quartetTree_val a b c d h) (by simp [disjoint_left, hac, had, hbc, hbd]) S
 
-/-- The bad edges of `ab|cd` in the cut `S`: `|S ∩ {a,b}| |Sᶜ ∩ {a,b}| + |S ∩ {c,d}| |Sᶜ ∩ {c,d}|`. -/
+/-- The bad edges of `ab|cd` in the cut `S`:
+`|S ∩ {a,b}| |Sᶜ ∩ {a,b}| + |S ∩ {c,d}| |Sᶜ ∩ {c,d}|`. -/
 theorem badIn_quartetTree (S : Finset V) {a b c d : V} (h : ({a, b, c, d} : Finset V).card = 4) :
     badIn (quartetTree a b c d h) S =
       (S ∩ {a, b}).card * (Sᶜ ∩ {a, b}).card + (S ∩ {c, d}).card * (Sᶜ ∩ {c, d}).card := by
@@ -250,8 +252,8 @@ theorem forced_sides_tree6a :
         A₃ ∈ ({{4, 5}, {4, 5}ᶜ} : Finset (Finset (Fin 6))) := by
   decide +kernel
 
-/-- A nonempty proper side compatible with the three internal splits of the tree of Fig. 6a is a side
-of that tree. -/
+/-- A nonempty proper side compatible with the three internal splits of the tree of Fig. 6a is a
+side of that tree. -/
 theorem mem_tree6a_of_compatible :
     ∀ B : Finset (Fin 6), ∀ A₁ ∈ ({{0, 1}, {0, 1}ᶜ} : Finset (Finset (Fin 6))),
       ∀ A₂ ∈ ({{0, 1, 2}, {0, 1, 2}ᶜ} : Finset (Finset (Fin 6))),
@@ -393,7 +395,8 @@ theorem claim_base_case_gap :
       (∀ q ∈ qGap, Displays (splitTree {({0, 1, 4} : Finset (Fin 5))}) q) ∧
       internalSides (splitTree {({0, 1, 4} : Finset (Fin 5))}) = {{0, 1, 4}, {2, 3}} ∧
       SplitConsistent qGap {0, 1} ∧ Defers {0, 1} (quartetTree 0 4 2 3 (by decide)) := by
-  have hd : ∀ T : Finset (Finset (Fin 5)), ({0, 1, 4} : Finset (Fin 5)) ∈ T → ∀ q ∈ qGap, Displays T q := by
+  have hd : ∀ T : Finset (Finset (Fin 5)), ({0, 1, 4} : Finset (Fin 5)) ∈ T →
+      ∀ q ∈ qGap, Displays T q := by
     intro T hT q hq
     simp only [qGap, mem_insert, mem_singleton] at hq
     rcases hq with rfl | rfl
