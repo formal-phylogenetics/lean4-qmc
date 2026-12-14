@@ -45,15 +45,45 @@ def parsimonyScore (φ : X → W) (χ : X → Option Bool) : ℕ :=
 
 variable {G}
 
+omit [DecidableEq W] in
+/-- The changes of `f` are at most the edges of `S` when every edge of `G` whose ends have different
+states is in `S`. -/
+theorem changes_le_card {f : W → Bool} {S : Finset (Sym2 W)}
+    (h : ∀ a b, G.Adj a b → f a ≠ f b → s(a, b) ∈ S) : G.changes f ≤ S.card := by
+  unfold changes
+  refine card_le_card fun e he => ?_
+  induction e using Sym2.ind with
+  | _ a b =>
+    rw [mem_filter, mem_edgeFinset, mem_edgeSet, Sym2.lift_mk] at he
+    exact h a b he.1 (by simpa using he.2)
+
+omit [DecidableEq W] in
+/-- An edge whose ends have different states is a change. -/
+theorem one_le_changes {f : W → Bool} {a b : W} (hab : G.Adj a b) (hf : f a ≠ f b) :
+    1 ≤ G.changes f := by
+  unfold changes
+  exact card_pos.2 ⟨s(a, b), mem_filter.2 ⟨mem_edgeFinset.2 hab, by simpa using hf⟩⟩
+
+omit [DecidableEq W] in
+/-- With at most one change, two edges whose ends have different states are the same edge. -/
+theorem mk_eq_of_changes_le_one {f : W → Bool} (h : G.changes f ≤ 1) {a b c d : W}
+    (hab : G.Adj a b) (hf : f a ≠ f b) (hcd : G.Adj c d) (hf' : f c ≠ f d) : s(a, b) = s(c, d) := by
+  unfold changes at h
+  exact card_le_one.1 h _ (mem_filter.2 ⟨mem_edgeFinset.2 hab, by simpa using hf⟩) _
+    (mem_filter.2 ⟨mem_edgeFinset.2 hcd, by simpa using hf'⟩)
+
 /-- An assignment that extends the character has at least as many changes as the score. -/
 theorem parsimonyScore_le {φ : X → W} {χ : X → Option Bool} {f : W → Bool}
-    (hf : Extends φ χ f) : G.parsimonyScore φ χ ≤ G.changes f := by
-  sorry
+    (hf : Extends φ χ f) : G.parsimonyScore φ χ ≤ G.changes f :=
+  Nat.sInf_le ⟨f, hf, rfl⟩
 
 /-- When the labelling is injective, some assignment extends the character with exactly as many
 changes as the score. -/
 theorem exists_parsimonyScore {φ : X → W} (hφ : Function.Injective φ) (χ : X → Option Bool) :
     ∃ f, Extends φ χ f ∧ G.changes f = G.parsimonyScore φ χ := by
-  sorry
+  have hext : Extends φ χ (Function.extend φ (fun x => (χ x).getD false) fun _ => false) := by
+    intro x b hx
+    rw [hφ.extend_apply, hx, Option.getD_some]
+  exact Nat.sInf_mem (s := {n | ∃ f, Extends φ χ f ∧ G.changes f = n}) ⟨_, _, hext, rfl⟩
 
 end SimpleGraph
