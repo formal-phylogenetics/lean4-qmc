@@ -105,7 +105,7 @@ theorem exists_mrpCharacter_eq (q : QuartetTree X) :
   rw [mem_sdiff] at hc
   exact ⟨a, c, by simp [mrpCharacter, ha], by simp [mrpCharacter, hc.1, hc.2]⟩
 
-omit [DecidableEq X] in
+omit [DecidableEq W] [DecidableEq X] in
 /-- On a connected graph with an injective labelling, a character with a taxon in each state has
 parsimony score at least `1`. -/
 theorem one_le_parsimonyScore {T : SimpleGraph W} [DecidableRel T.Adj] {φ : X → W}
@@ -174,6 +174,7 @@ theorem parsimonyScore_mrpCharacter_le_one {T : SimpleGraph W} [DecidableRel T.A
     ⟨fun h' => h'.trans hadj, fun h' => h'.trans hadj.symm⟩
   exact hne (by simp only [f, hiff])
 
+omit [DecidableEq W] in
 /-- When the parsimony score of the character of a quartet tree is at most `1`, `T` satisfies the
 quartet tree: the one edge whose ends have different states separates the cherry coded `0` from the
 cherry coded `1`, and the side of that edge traces a cherry. -/
