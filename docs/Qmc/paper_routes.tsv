@@ -1,0 +1,45 @@
+# The routes of the proofs of Snir, Rao 2010 (IEEE/ACM TCBB 7(4) 704-718): label, kind, whether the
+# paper proves it (1) or states it (0), and the labels its proof cites. The paper has no TeX source and
+# no labels: the labels are this formalization's, and each Lean result names its label in its docstring.
+# Written by hand from the published PDF. A proof cites a result when it names it ("by Observation 2").
+obs:1	observation	0	
+obs:1:sum	remark	0	
+fig:2	example	0	
+fig:4	example	0	
+fig:5	example	0	
+s2.2:multi	example	0	
+eq:1:maxcut	remark	0	
+s2.4:example	example	0	
+s2.4:independent	remark	0	
+obs:2	observation	1	
+obs:3	observation	0	
+cor:1	corollary	1	obs:2,obs:3
+obs:4	observation	1	
+obs:4:ex	example	0	
+cor:2:count	remark	0	
+cor:2	corollary	1	obs:4,cor:2:count
+obs:5	observation	1	
+obs:6	observation	1	obs:2,obs:5
+# Observation 7: "Since we end this search when the interval is of size at most eps and there is a
+# nonempty cut in the interval"; the text before the listing names Observations 2 and 3 for the search.
+obs:7	observation	1	obs:2,obs:3
+cor:3	corollary	1	
+alg:pmc:step3	remark	0	
+s2.5:fig6	example	0	
+fig:7	example	0	
+s2.5:fig8	example	0	
+s2.5:nonsingleton	remark	0	
+s2.5:terminate	remark	0	
+s2.5:forever	remark	0	
+claim	claim	1	
+fig:10:short	example	0	
+fig:10:edges	example	0	
+fig:10:gain	example	0	
+fig:10:maxcut	example	0	
+s2.6:naive-pmc	remark	0	
+obs:8	observation	0	
+obs:8:mrp	remark	1	obs:8
+s3.1:rf	remark	0	
+s3.1:mast-error	remark	0	
+s3.1:mast0	remark	0	
+s3.2:central	remark	0	

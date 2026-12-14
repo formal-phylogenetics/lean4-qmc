@@ -13,7 +13,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Phylogenetics"
 git = "https://github.com/formal-phylogenetics/lean4-phylogenetics"
-rev = "3fcabfd7d191990dda268b0b3968d945b65eb59a"
+rev = "10b63503e039bd264af3d7a6f9b680b67d77fb00"
 
 # The hub of this paper: The combinatorics of phylogenetic trees and networks.
 [[require]]
