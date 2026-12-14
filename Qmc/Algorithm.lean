@@ -63,6 +63,7 @@ quartet tree is unordered, and any one of its taxa may be the one outside, as he
 def subQuartets (E : Finset V) (Q : Finset (QuartetTree V)) : Finset (QuartetTree (Option E)) :=
   univ.filter fun r => ∃ q ∈ Q, (q.taxa \ E).card ≤ 1 ∧ IsLift E r q
 
+omit [Fintype V] in
 /-- The quartet trees of a subproblem are the two kinds of step 4 of QMC. -/
 theorem mem_subQuartets {E : Finset V} {Q : Finset (QuartetTree V)}
     {r : QuartetTree (Option E)} :

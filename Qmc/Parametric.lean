@@ -312,7 +312,7 @@ it is invoked `O(log |Q|)` times for every search: at most
 `2 log₂ |Q| + log₂ (max 1 (1/ε)) + 6` times, which is `O(log |Q|)` for a fixed `ε`
 (`corollary3_isBigO`). The bound holds for every MaxCut. -/
 theorem corollary3 (maxCut : (V → V → ℝ) → Finset V)
-    (hmc : ∀ α, 0 < α → IsMaxCut (weights Q α) (maxCut (weights Q α)))
+    (_hmc : ∀ α, 0 < α → IsMaxCut (weights Q α) (maxCut (weights Q α)))
     {ε : ℝ} (hε : 0 < ε) (hQ : Q.Nonempty) :
     ((pmc Q maxCut ε).2 : ℝ) ≤ 2 * Real.logb 2 Q.card + Real.logb 2 (max 1 (1 / ε)) + 6 := by
   have hEg : goodEdgeCount Q = 4 * Q.card := goodEdgeCount_eq Q

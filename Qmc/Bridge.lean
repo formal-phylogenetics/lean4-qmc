@@ -23,6 +23,7 @@ section Graph
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
+omit [Fintype V] in
 theorem quartetTree_eq : Model.QuartetTree V = QuartetTree V := rfl
 
 theorem isUnrootedTree_eq : @Model.IsUnrootedTree V _ _ = @IsUnrootedTree V _ _ := rfl
@@ -96,11 +97,13 @@ section Parsimony
 
 variable {W X : Type*} [Fintype W] [DecidableEq W]
 
+omit [DecidableEq W] in
 /-- The Challenge's phylogenetic trees are the library's. -/
 theorem isPhylogeneticTree_iff {T : SimpleGraph W} [DecidableRel T.Adj] {φ : X → W} :
     Model.IsPhylogeneticTree T φ ↔ Qmc.IsPhylogeneticTree T φ :=
   ⟨fun h => ⟨h.1, h.2, h.3, h.4⟩, fun h => ⟨h.1, h.2, h.3, h.4⟩⟩
 
+omit [DecidableEq W] in
 theorem parsimonyScore_eq (T : SimpleGraph W) [DecidableRel T.Adj] (φ : X → W)
     (χ : X → Option Bool) : Model.parsimonyScore T φ χ = T.parsimonyScore φ χ := rfl
 
@@ -112,6 +115,7 @@ theorem satisfiesQuartet_eq (T : SimpleGraph W) (φ : X → W) :
 
 theorem mrpCharacter_eq : @Model.mrpCharacter X _ = @Qmc.mrpCharacter X _ := rfl
 
+omit [DecidableEq W] in
 theorem mrpScore_eq (T : SimpleGraph W) [DecidableRel T.Adj] (φ : X → W) :
     Model.mrpScore T φ = Qmc.mrpScore T φ := rfl
 
