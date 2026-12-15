@@ -6,9 +6,9 @@ public meta import Lean.DocString
 -- traversal (the module system hides them from a plain `import`): every module of `Qmc/`
 -- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no
 -- Challenge, which holds a copy of the paper's definitions under the library's names. Generate the
--- lines, with those of the libraries this repository requires (Phylogenetics and PhyloCombinatorics,
--- lean4-phylogenetics, docs/CONVENTIONS.md, Section 3), with `python3 scripts/gen_audit.py`, from
--- the template scripts/Audit.lean.in.
+-- lines, with those of the libraries this repository requires (Phylogenetics, PhyloCombinatorics and
+-- PhyloQmc, lean4-phylogenetics, docs/CONVENTIONS.md, Section 3), with `python3 scripts/gen_audit.py`,
+-- from the template scripts/Audit.lean.in.
 import all Qmc.Algorithm
 import all Qmc.Basic.Combinatorics.SimpleGraph.Parsimony
 import all Qmc.Bridge
@@ -47,12 +47,23 @@ import all Phylogenetics.Computation.FiveTaxa
 import all Phylogenetics.Computation.FourTaxa
 import all Phylogenetics.Computation.ThreeTaxa
 import all Phylogenetics.Computation.Toolkit
+import all Phylogenetics.ForMathlib.Algebra.BigOperators.List
 import all Phylogenetics.ForMathlib.Analysis.AnalyticZeroSet
 import all Phylogenetics.ForMathlib.Analysis.MatrixExponential
+import all Phylogenetics.ForMathlib.Analysis.SpecialFunctions.GibbsInequality
+import all Phylogenetics.ForMathlib.Combinatorics.SimpleGraph.DeleteEdges
+import all Phylogenetics.ForMathlib.Data.Fin.Basic
+import all Phylogenetics.ForMathlib.Data.Fin.VecNotation
+import all Phylogenetics.ForMathlib.Data.Finset.Basic
+import all Phylogenetics.ForMathlib.Data.Finset.Card
+import all Phylogenetics.ForMathlib.Data.Matrix.Mul
+import all Phylogenetics.ForMathlib.Data.Set.Card
+import all Phylogenetics.ForMathlib.Logic.Relation
 import all Phylogenetics.ForMathlib.MeasureTheory.CountablePiecewise
 import all Phylogenetics.ForMathlib.MeasureTheory.HaarPreimage
 import all Phylogenetics.ForMathlib.MeasureTheory.WithTop
 import all Phylogenetics.ForMathlib.Probability.Distributions.Exponential
+import all Phylogenetics.ForMathlib.Probability.Distributions.Gaussian
 import all Phylogenetics.ForMathlib.Probability.Independence.Pi
 import all Phylogenetics.ForMathlib.Probability.UniformOn
 import all Phylogenetics.Graph.Basic
@@ -83,6 +94,10 @@ import all Phylogenetics.MSC.Times.Basic
 import all Phylogenetics.MSC.Times.Defs
 import all Phylogenetics.MSC.Times.Marginal
 import all Phylogenetics.MSC.Times.Topology
+import all Phylogenetics.Models.Distribution
+import all Phylogenetics.Models.Pruning
+import all Phylogenetics.Models.SiteLaw
+import all Phylogenetics.Models.Substitution
 import all Phylogenetics.NMSC.Analytic
 import all Phylogenetics.NMSC.Basic
 import all Phylogenetics.NMSC.ChoiceMetric
@@ -153,9 +168,6 @@ import all Phylogenetics.Network.PendantCuts
 import all Phylogenetics.Network.Quartets
 import all Phylogenetics.Network.Semidirected
 import all Phylogenetics.Network.TreeOfBlobs
-import all Phylogenetics.Tree.Amalgamation.Cases
-import all Phylogenetics.Tree.Amalgamation.Conquer
-import all Phylogenetics.Tree.Amalgamation.Graph
 import all Phylogenetics.Tree.AstralDP
 import all Phylogenetics.Tree.Defs
 import all Phylogenetics.Tree.Detach
@@ -163,16 +175,25 @@ import all Phylogenetics.Tree.FourPoint
 import all Phylogenetics.Tree.GeneTree.AnchorNode
 import all Phylogenetics.Tree.GeneTree.Annotate
 import all Phylogenetics.Tree.GeneTree.Basic
+import all Phylogenetics.Tree.GeneTree.Quartets
 import all Phylogenetics.Tree.GeneTree.Timed
 import all Phylogenetics.Tree.GeneTree.TimedInduce
 import all Phylogenetics.Tree.GeneTree.TimedPaths
+import all Phylogenetics.Tree.GeneTree.Vertices
 import all Phylogenetics.Tree.Metric
+import all Phylogenetics.Tree.NNI
 import all Phylogenetics.Tree.NeighborJoining
+import all Phylogenetics.Tree.RobinsonFoulds
 import all Phylogenetics.Tree.Splice
 import all Phylogenetics.Tree.Splits
 import all Phylogenetics.Tree.SplitsEquivalence
+import all Phylogenetics.Tree.Star
 import all Phylogenetics.Tree.XTree
 import all PhyloCombinatorics
+import all PhyloQmc
+import all PhyloQmc.Amalgamation.Cases
+import all PhyloQmc.Amalgamation.Conquer
+import all PhyloQmc.Amalgamation.Graph
 
 /-!
 # Axiom and dependency audit

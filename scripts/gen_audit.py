@@ -2,8 +2,8 @@
 """Generate scripts/Audit.lean from its template, with one `import all` line per module.
 
 The modules are those of this repository (`Qmc/` and the Solution in `palomar/`) and of the
-libraries it requires (Phylogenetics and PhyloCombinatorics), whose proofs the audit must see too:
-the module system hides them from a plain `import`. Each library is where
+libraries it requires (Phylogenetics, PhyloCombinatorics and PhyloQmc), whose proofs the audit must
+see too: the module system hides them from a plain `import`. Each library is where
 `lake-manifest.json` puts it: `.lake/packages/<name>`, or its `dir` for a path dependency.
 
 
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = (ROOT / 'scripts' / 'Audit.lean.in').read_text()
 OWN = 'Qmc'
 SOLUTIONS = ['Qmc.Solution']
-REQUIRED = {'Phylogenetics': 'Phylogenetics', 'PhyloCombinatorics': 'PhyloCombinatorics'}   # Lake package -> module root
+REQUIRED = {'Phylogenetics': 'Phylogenetics', 'PhyloCombinatorics': 'PhyloCombinatorics', 'PhyloQmc': 'PhyloQmc'}   # Lake package -> module root
 SKIP = set()
 # Libraries of which only the import closure of some modules is audited.
 PARTIAL = {}

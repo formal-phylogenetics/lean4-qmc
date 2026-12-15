@@ -85,6 +85,7 @@ PRIVATE = ('notes',)
 # {'<Area>': 'https://github.com/<owner>/lean4-<area>/blob/'}.
 LIBRARIES = {
     'Phylogenetics': 'https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/',
+    'PhyloQmc': 'https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/',
 }
 # ---------------------------------------------------------------------------------------------
 

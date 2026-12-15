@@ -164,58 +164,8 @@ theorem choose_two_le_sq (n : ℕ) : n.choose 2 ≤ n ^ 2 := by
 /-- `s3.2:central`: the quartet trees on whose central path the edge `A | Aᶜ` lies (its sides meet
 their taxa in their cherries) number `C(|A|, 2) C(|Aᶜ|, 2)`. -/
 theorem card_bipartitionQuartets (A : Finset V) :
-    (bipartitionQuartets A).card = A.card.choose 2 * Aᶜ.card.choose 2 := by
-  rw [← card_powersetCard, ← card_powersetCard, ← card_product]
-  refine card_nbij (fun s => (A ∩ s.taxa, Aᶜ ∩ s.taxa)) (fun s hs => ?_)
-    (fun s hs r hr hsr => ?_) (fun BC hBC => ?_)
-  · simp only [bipartitionQuartets, coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hs
-    have h1 := s.sdiff_mem hs
-    have hc : s.taxa \ (A ∩ s.taxa) = Aᶜ ∩ s.taxa := by
-      ext x
-      simp only [mem_sdiff, mem_inter, mem_compl]
-      tauto
-    rw [hc] at h1
-    simp only [coe_product, Set.mem_prod, mem_coe, mem_powersetCard]
-    exact ⟨⟨inter_subset_left, s.card_of_mem hs⟩, ⟨inter_subset_left, s.card_of_mem h1⟩⟩
-  · simp only [bipartitionQuartets, coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hs hr
-    simp only [Prod.mk.injEq] at hsr
-    have ht : s.taxa = r.taxa := by
-      ext x
-      have h1 := congrArg (x ∈ ·) hsr.1
-      have h2 := congrArg (x ∈ ·) hsr.2
-      simp only [mem_inter, mem_compl, eq_iff_iff] at h1 h2
-      by_cases hx : x ∈ A <;> simp_all
-    exact QuartetTree.eq_of_taxa_eq_of_mem ht hs (hsr.1 ▸ hr)
-  · obtain ⟨B, C⟩ := BC
-    simp only [coe_product, Set.mem_prod, mem_coe, mem_powersetCard] at hBC
-    obtain ⟨⟨hBA, hB⟩, hCA, hC⟩ := hBC
-    have hd : Disjoint B C :=
-      disjoint_of_subset_left hBA (disjoint_of_subset_right hCA disjoint_compl_right)
-    have h4 : (B ∪ C).card = 4 := by rw [card_union_of_disjoint hd, hB, hC]
-    have hCA' : ∀ x ∈ C, x ∉ A := fun x hx => mem_compl.1 (hCA hx)
-    have hAB : A ∩ (B ∪ C) = B := by
-      ext x
-      simp only [mem_inter, mem_union]
-      constructor
-      · rintro ⟨hx, hx' | hx'⟩
-        · exact hx'
-        · exact absurd hx (hCA' x hx')
-      · intro hx
-        exact ⟨hBA hx, Or.inl hx⟩
-    have hAC : Aᶜ ∩ (B ∪ C) = C := by
-      ext x
-      simp only [mem_inter, mem_union, mem_compl]
-      constructor
-      · rintro ⟨hx, hx' | hx'⟩
-        · exact absurd (hBA hx') hx
-        · exact hx'
-      · intro hx
-        exact ⟨hCA' x hx, Or.inr hx⟩
-    refine ⟨quartetOfCherry (B ∪ C) B h4 subset_union_left hB, ?_, ?_⟩
-    · simp only [bipartitionQuartets, coe_filter, mem_univ, true_and, Set.mem_ofPred_eq,
-        quartetOfCherry_taxa, quartetOfCherry_val, hAB]
-      simp
-    · simp only [quartetOfCherry_taxa, hAB, hAC]
+    (bipartitionQuartets A).card = A.card.choose 2 * Aᶜ.card.choose 2 :=
+  Phylogenetics.card_bipartitionQuartets A
 
 /-- `s3.2:central`: a pendant edge is on no central path; an edge with two taxa on one side is on
 `C(n - 2, 2) ≤ n²` of them, and every edge on at most `n⁴`. -/

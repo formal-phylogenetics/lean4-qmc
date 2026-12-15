@@ -31,7 +31,8 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The unrooted tree with the nontrivial sides `A`: the star with the sides of `A` and their
 complements added. -/
-def splitTree (A : Finset (Finset V)) : Finset (Finset V) := starTree V ∪ A ∪ A.image compl
+def splitTree (A : Finset (Finset V)) : Finset (Finset V) :=
+  Phylogenetics.starTree V ∪ A ∪ A.image compl
 
 /-! ### Computing with concrete trees and quartet trees -/
 
@@ -49,7 +50,7 @@ theorem isUnrootedTree_of_laws {T : Finset (Finset V)} (h2 : 2 ≤ Fintype.card 
 theorem goodIn_quartetTree (S : Finset V) {a b c d : V} (h : ({a, b, c, d} : Finset V).card = 4) :
     goodIn (quartetTree a b c d h) S =
       (S ∩ {a, b}).card * (Sᶜ ∩ {c, d}).card + (S ∩ {c, d}).card * (Sᶜ ∩ {a, b}).card := by
-  obtain ⟨-, hac, had, hbc, hbd, -⟩ := ne_of_card_four h
+  obtain ⟨-, hac, had, hbc, hbd, -⟩ := Finset.ne_of_card_four h
   exact goodIn_eq_of_val (quartetTree_val a b c d h) (by simp [disjoint_left, hac, had, hbc, hbd]) S
 
 /-- The bad edges of `ab|cd` in the cut `S`:
@@ -57,7 +58,7 @@ theorem goodIn_quartetTree (S : Finset V) {a b c d : V} (h : ({a, b, c, d} : Fin
 theorem badIn_quartetTree (S : Finset V) {a b c d : V} (h : ({a, b, c, d} : Finset V).card = 4) :
     badIn (quartetTree a b c d h) S =
       (S ∩ {a, b}).card * (Sᶜ ∩ {a, b}).card + (S ∩ {c, d}).card * (Sᶜ ∩ {c, d}).card := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   exact badIn_eq_of_val (quartetTree_val a b c d h) (card_pair hab) (card_pair hcd)
     (by simp [disjoint_left, hac, had, hbc, hbd]) S
 

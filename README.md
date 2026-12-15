@@ -42,15 +42,15 @@ The theorems marked ✓ are compared with their statements in the Challenge
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
-| Observation 1 ✓ | [`Qmc.observation1`](Qmc/Graph.lean#L433) | A satisfied quartet tree puts four good edges in the cut, a deferred one two good edges and one bad, a violated one two good and two bad. |
+| Observation 1 ✓ | [`Qmc.observation1`](Qmc/Graph.lean#L411) | A satisfied quartet tree puts four good edges in the cut, a deferred one two good edges and one bad, a violated one two good and two bad. |
 | Observations 2, 3 ✓ | [`Qmc.observation2`](Qmc/Ratio.lean#L137), [`Qmc.observation3`](Qmc/Ratio.lean#L148) | A cut of ratio above `α` makes every maximum cut weigh more than the empty cut; a cut of ratio below `α` weighs less than it. |
 | Corollary 1 ✓ | [`Qmc.corollary1`](Qmc/Ratio.lean#L190) | Without a perfect cut, the only cut `C*` of largest ratio is the maximum cut for every `α` below `ρ*` close enough to it. |
 | Observation 4, Corollary 2 ✓ | [`Qmc.observation4`](Qmc/Ratio.lean#L259), [`Qmc.corollary2`](Qmc/Ratio.lean#L349) | When every taxon is in a quartet, singleton cuts have ratio `2`; `ρ* ≥ 2` whenever it is defined. |
 | Observations 5, 6 ✓ | [`Qmc.observation5`](Qmc/Ratio.lean#L450), [`Qmc.observation6`](Qmc/Ratio.lean#L485) | `G(Q)` has `4\|Q\|` good edges; `ρ*` is defined and at most `4\|Q\|` iff there is no perfect cut; for `α > 4\|Q\|` a nonempty maximum cut is perfect. |
 | Observation 7 ✓ | [`Qmc.observation7`](Qmc/Parametric.lean#L252), [`Qmc.observation7_of_isNonemptyCut`](Qmc/Parametric.lean#L299) | With an exact MaxCut and `0 < ε < 1`, Parametric MaxCut returns a cut with `\|ρ(C) − ρ*\| < ε`; for every `ε > 0` when the first MaxCut returns a nonempty cut. |
 | Corollary 3 ✓ | [`Qmc.corollary3`](Qmc/Parametric.lean#L337) | Parametric MaxCut calls MaxCut at most `2 log₂\|Q\| + log₂ max(1, 1/ε) + 6` times. |
-| Section 2.5 ✓ | [`Qmc.exists_nonsingleton`](Qmc/Algorithm.lean#L159), [`Qmc.terminates`](Qmc/Algorithm.lean#L247) | On four taxa or more and a nonempty `Q` there is a cut with two taxa or more on each side and ratio at least 2; with such cuts QMC terminates. |
-| The Claim ✓ | [`Qmc.claim`](Qmc/Algorithm.lean#L475) | If the quartets are consistent with a tree and QMC finds at every step a split consistent with that step's quartets, it returns a tree consistent with the quartets. |
+| Section 2.5 ✓ | [`Qmc.exists_nonsingleton`](Qmc/Algorithm.lean#L159), [`Qmc.terminates`](Qmc/Algorithm.lean#L248) | On four taxa or more and a nonempty `Q` there is a cut with two taxa or more on each side and ratio at least 2; with such cuts QMC terminates. |
+| The Claim ✓ | [`Qmc.claim`](Qmc/Algorithm.lean#L476) | If the quartets are consistent with a tree and QMC finds at every step a split consistent with that step's quartets, it returns a tree consistent with the quartets. |
 | Observation 8 ✓ | [`Qmc.observation8`](Qmc/MRP.lean#L218), [`Qmc.mrpScore_eq`](Qmc/MRP.lean#L268) | The character of a quartet has parsimony score 1 on a tree that satisfies the quartet, 2 otherwise; so the MRP score is `2\|Q\|` minus the quartets satisfied. |
 
 ## What the audit found
@@ -82,7 +82,7 @@ and the runs of Observation 7 that end at step 3 or whose first MaxCut returns t
   [`docs/Qmc/route_differences.tsv`](docs/Qmc/route_differences.tsv).
 - Comparator accepts the Solution, with the NanoDa and the Lean kernels.
 - The hypotheses of the main results can be met: QMC with a divide step that picks consistent splits
-  returns a tree consistent with every consistent set of quartets ([`Qmc.qmc_consistentDivide`](Qmc/Algorithm.lean#L633)), and
+  returns a tree consistent with every consistent set of quartets ([`Qmc.qmc_consistentDivide`](Qmc/Algorithm.lean#L634)), and
   the trees of Observation 8 exist ([`Qmc.isPhylogeneticTree_star`](Qmc/MRP.lean#L291)).
 - AI agents reviewed the statements against the paper before the proofs, compared the proofs with
   the paper's, and checked the findings of the audit against the paper. No person has reviewed the
@@ -93,8 +93,9 @@ and the runs of Observation 7 that end at step 3 or whose first MaxCut returns t
 | Library | Provides |
 | --- | --- |
 | [Mathlib](https://github.com/leanprover-community/mathlib4) | Finite sets and sums, the real numbers, graphs and trees |
-| [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics) | Trees as split families, quartet trees, the `X`-trees of the Splits Equivalence Theorem, and the divide and conquer framework of Quartet MaxCut (`Phylogenetics/Tree/Amalgamation/`: the quartet graph, the cases of a quartet after a split, the subproblems with an artificial taxon and their join) |
+| [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics) | Trees as split families, quartet trees, the star tree, the `X`-trees of the Splits Equivalence Theorem |
 | [lean4-phylo-combinatorics](https://github.com/formal-phylogenetics/lean4-phylo-combinatorics) | The hub's library |
+| [lean4-phylo-qmc](https://github.com/formal-phylogenetics/lean4-phylo-qmc) | The divide and conquer framework of Quartet MaxCut (`PhyloQmc/Amalgamation/`: the quartet graph, the cases of a quartet after a split, the subproblems with an artificial taxon and their join) |
 
 ## Palomar
 
@@ -142,8 +143,8 @@ which the third command builds.
 
 - QMC extends the rooted triplet MaxCut of Snir and Rao (2006) to quartets; its sequel (Snir, Rao
   2012) and weighted QMC (Avni, Cohen, Snir 2015) refine it, and TREE-QMC (Han, Molloy 2023) builds
-  on its framework, which the collection's library holds. The paper's place in the literature, and
-  what could come next: [REPORT.md](docs/Qmc/REPORT.md), Sections 10 and 11.
+  on its framework, which the library of the QMC family, lean4-phylo-qmc, holds. The paper's place
+  in the literature, and what could come next: [REPORT.md](docs/Qmc/REPORT.md), Sections 10 and 11.
 - The author of the formalization is The-Anh Vu-Le. It was written with Claude Code, with Claude
   Opus 5.5, following the [formalize-math-paper](https://github.com/vltanh/formalize-math-paper)
   procedure; no person has reviewed the proofs yet. How it was made:

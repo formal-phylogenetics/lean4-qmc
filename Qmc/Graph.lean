@@ -1,7 +1,7 @@
 module
 
-public import Phylogenetics.Tree.Amalgamation.Cases
-public import Phylogenetics.Tree.Amalgamation.Graph
+public import PhyloQmc.Amalgamation.Cases
+public import PhyloQmc.Amalgamation.Graph
 import Mathlib.Tactic.IntervalCases
 
 /-!
@@ -174,19 +174,12 @@ def IsUnaffectedBy (S : Finset V) (q : QuartetTree V) : Prop :=
 /-! ### The edges of one quartet tree in a cut -/
 
 omit [Fintype V] in
-/-- The taxa of a quartet tree with cherries `B` and `C` are `B ∪ C`. -/
-theorem taxa_eq_of_val {q : QuartetTree V} {B C : Finset V} (hq : q.val = {B, C}) :
-    q.taxa = B ∪ C := by
-  unfold QuartetTree.taxa
-  rw [hq, sup_insert, sup_singleton, id, id]
-
-omit [Fintype V] in
 /-- Two taxa are separated in a quartet tree exactly when they are in different cherries. -/
 theorem separated_iff_of_val {q : QuartetTree V} {B C : Finset V} (hq : q.val = {B, C})
     (hBC : Disjoint B C) {x y : V} :
     Separated q x y ↔ (x ∈ B ∧ y ∈ C) ∨ (x ∈ C ∧ y ∈ B) := by
   unfold Separated
-  rw [taxa_eq_of_val hq, hq]
+  rw [QuartetTree.taxa_eq_union hq, hq]
   simp only [mem_union, mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]
   have hx : x ∈ B → x ∉ C := fun h => disjoint_left.1 hBC h
   have hy : y ∈ B → y ∉ C := fun h => disjoint_left.1 hBC h
@@ -270,7 +263,7 @@ theorem cases_of_val {q : QuartetTree V} {B C : Finset V} (hq : q.val = {B, C}) 
     rintro rfl
     rw [disjoint_self_iff_empty] at hBC
     simp [hBC] at hB
-  have htaxa := taxa_eq_of_val hq
+  have htaxa := QuartetTree.taxa_eq_union hq
   have hcard : (S ∩ q.taxa).card = (S ∩ B).card + (S ∩ C).card := by
     rw [htaxa, inter_union_distrib_left,
       card_union_of_disjoint (disjoint_left.2 fun x h1 h2 =>
@@ -301,7 +294,7 @@ theorem cases_of_val {q : QuartetTree V} {B C : Finset V} (hq : q.val = {B, C}) 
       rw [inter_union_distrib_left, hSB, hSC, union_empty]
   have heqC : S ∩ q.taxa = C ↔ (S ∩ B).card = 0 ∧ (S ∩ C).card = 2 := by
     have hq' : q.val = {C, B} := by rw [hq, pair_comm]
-    have htaxa' : q.taxa = C ∪ B := taxa_eq_of_val hq'
+    have htaxa' : q.taxa = C ∪ B := QuartetTree.taxa_eq_union hq'
     rw [htaxa']
     constructor
     · intro h
@@ -335,28 +328,13 @@ theorem cases_of_val {q : QuartetTree V} {B C : Finset V} (hq : q.val = {B, C}) 
   · show (S ∩ q.taxa).card = 0 ∨ (S ∩ q.taxa).card = 4 ↔ _
     rw [hcard]
 
-omit [Fintype V] in
-/-- The taxa of a pair in a set. -/
-theorem card_inter_pair (S : Finset V) {a b : V} (hab : a ≠ b) :
-    (S ∩ {a, b}).card = (if a ∈ S then 1 else 0) + (if b ∈ S then 1 else 0) := by
-  by_cases ha : a ∈ S <;> by_cases hb : b ∈ S
-  · rw [inter_eq_right.2 (insert_subset_iff.2 ⟨ha, singleton_subset_iff.2 hb⟩), card_pair hab]
-    simp [ha, hb]
-  · rw [show S ∩ {a, b} = {a} by ext x; simp only [mem_inter, mem_insert, mem_singleton]; grind]
-    simp [ha, hb]
-  · rw [show S ∩ {a, b} = {b} by ext x; simp only [mem_inter, mem_insert, mem_singleton]; grind]
-    simp [ha, hb]
-  · rw [show S ∩ {a, b} = ∅ by ext x; simp only [mem_inter, mem_insert, mem_singleton,
-      notMem_empty, iff_false]; grind]
-    simp [ha, hb]
-
 /-- The four cases of `ab|cd`, read on the memberships of `a, b, c, d`. -/
 theorem cases_quartetTree_mem (S : Finset V) {a b c d : V} (h : ({a, b, c, d} : Finset V).card = 4) :
     (Satisfies S (quartetTree a b c d h) ↔ Satisfied S a b c d) ∧
       (Violates S (quartetTree a b c d h) ↔ Violated S a b c d) ∧
       (Defers S (quartetTree a b c d h) ↔ Deferred S a b c d) ∧
       (IsUnaffectedBy S (quartetTree a b c d h) ↔ Unaffected S a b c d) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hq : (quartetTree a b c d h).val = {{a, b}, {c, d}} := quartetTree_val a b c d h
   have hBC : Disjoint ({a, b} : Finset V) {c, d} := by
     simp [disjoint_left, hac, had, hbc, hbd]

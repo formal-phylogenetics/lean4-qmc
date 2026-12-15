@@ -45,7 +45,7 @@ theorem pmc_eq : @Model.pmc V _ _ = @Qmc.pmc V _ _ := rfl
 
 theorem conquer_eq : @Model.conquer V _ _ = @Amalgamation.conquer V _ _ := rfl
 
-theorem starTree_eq : @Model.starTree V _ _ = @Amalgamation.starTree V _ _ := rfl
+theorem starTree_eq : @Model.starTree V _ _ = @Phylogenetics.starTree V _ _ := rfl
 
 end Graph
 

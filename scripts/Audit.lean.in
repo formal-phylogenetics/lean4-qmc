@@ -6,9 +6,9 @@ public meta import Lean.DocString
 -- traversal (the module system hides them from a plain `import`): every module of `Qmc/`
 -- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no
 -- Challenge, which holds a copy of the paper's definitions under the library's names. Generate the
--- lines, with those of the libraries this repository requires (Phylogenetics and PhyloCombinatorics,
--- lean4-phylogenetics, docs/CONVENTIONS.md, Section 3), with `python3 scripts/gen_audit.py`, from
--- the template scripts/Audit.lean.in.
+-- lines, with those of the libraries this repository requires (Phylogenetics, PhyloCombinatorics and
+-- PhyloQmc, lean4-phylogenetics, docs/CONVENTIONS.md, Section 3), with `python3 scripts/gen_audit.py`,
+-- from the template scripts/Audit.lean.in.
 -- IMPORTS --
 
 /-!

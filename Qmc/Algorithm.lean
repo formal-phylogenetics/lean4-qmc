@@ -1,7 +1,7 @@
 module
 
 public import Qmc.Parametric
-public import Phylogenetics.Tree.Amalgamation.Conquer
+public import PhyloQmc.Amalgamation.Conquer
 
 /-!
 # The high-level algorithm QMC (Snir, Rao 2010, Section 2.5)
@@ -21,7 +21,7 @@ The taxa of a subproblem are a type: the subproblem on the part `E` of `V` has t
 `Option E`, `none` being its artificial taxon, new by construction (the paper names it with the level
 of the recursion, footnote 1). Its quartets (`subQuartets`) are those of `Q` with at most one taxon
 outside `E`, read in the subproblem (`Phylogenetics.Amalgamation.IsLift`); the join is
-`Phylogenetics.Amalgamation.conquer`, the tree of depth 1 `Phylogenetics.Amalgamation.starTree`.
+`Phylogenetics.Amalgamation.conquer`, the tree of depth 1 `Phylogenetics.starTree`.
 
 The divide step of step 3 is a parameter (`Divide`), Parametric MaxCut on `G(Q)` for QMC itself
 (`pmcDivide`); it returns a cut, or nothing. The paper's algorithm "might run forever" after a
@@ -79,7 +79,7 @@ the budget runs out. -/
 def qmcAux (divide : Divide) : ℕ → ∀ {V : Type} [Fintype V] [DecidableEq V],
     Finset (QuartetTree V) → Option (Finset (Finset V))
   | n, V, _, _, Q =>
-    if Q = ∅ then some (starTree V)
+    if Q = ∅ then some (Phylogenetics.starTree V)
     else match n, divide Q with
       | 0, _ => none
       | _ + 1, none => none
@@ -194,7 +194,7 @@ theorem exists_nonsingleton {V : Type*} [Fintype V] [DecidableEq V] (h4 : 4 ≤ 
 
 /-- The base case of QMC: on no quartet tree, it returns the star, whatever its budget. -/
 theorem qmcAux_of_eq_empty (divide : Divide) (n : ℕ) {Q : Finset (QuartetTree V)} (hQ : Q = ∅) :
-    qmcAux divide n Q = some (starTree V) := by
+    qmcAux divide n Q = some (Phylogenetics.starTree V) := by
   rcases n with _ | m
   · rw [qmcAux.eq_1, ite_eq_left hQ]
   · rcases hd : divide Q with _ | E
@@ -215,7 +215,8 @@ theorem qmcAux_succ_eq_some {divide : Divide} {m : ℕ} {Q : Finset (QuartetTree
 subproblems of a nonempty cut of the divide step, with one step less of budget. -/
 theorem qmcAux_eq_some {divide : Divide} {n : ℕ} {Q : Finset (QuartetTree V)}
     {T : Finset (Finset V)} (h : qmcAux divide n Q = some T) :
-    (Q = ∅ ∧ T = starTree V) ∨ ∃ m, ∃ E : Finset V, ∃ T₁ : Finset (Finset (Option E)),
+    (Q = ∅ ∧ T = Phylogenetics.starTree V) ∨
+      ∃ m, ∃ E : Finset V, ∃ T₁ : Finset (Finset (Option E)),
       ∃ T₂ : Finset (Finset (Option (Eᶜ : Finset V))), n = m + 1 ∧ Q ≠ ∅ ∧ divide Q = some E ∧
         IsNonemptyCut E ∧ qmcAux divide m (subQuartets E Q) = some T₁ ∧
         qmcAux divide m (subQuartets Eᶜ Q) = some T₂ ∧ T = conquer E T₁ T₂ := by
@@ -338,12 +339,12 @@ theorem isUnrootedTree_of_qmc [Nonempty V] (divide : Divide) {Q : Finset (Quarte
   | zero =>
     intro U _ _ _ Q T h
     rcases qmcAux_eq_some h with ⟨-, rfl⟩ | ⟨k, -, -, -, hk, -⟩
-    · exact isUnrootedTree_starTree
+    · exact Phylogenetics.isUnrootedTree_starTree
     · omega
   | succ m ih =>
     intro U _ _ _ Q T h
     rcases qmcAux_eq_some h with ⟨-, rfl⟩ | ⟨k, E, T₁, T₂, hk, -, -, hE, h₁, h₂, rfl⟩
-    · exact isUnrootedTree_starTree
+    · exact Phylogenetics.isUnrootedTree_starTree
     · obtain rfl : m = k := by omega
       exact (conquer_spec hE.1 hE.2 (ih h₁) (ih h₂)).1
 
@@ -413,12 +414,12 @@ theorem exists_qmcAux_of_everyStep (divide : Divide) {U : Type} [Fintype U] [Dec
   induction hsteps with
   | empty hQ =>
     intro n _ _
-    exact ⟨_, qmcAux_of_eq_empty divide n hQ, isUnrootedTree_starTree,
+    exact ⟨_, qmcAux_of_eq_empty divide n hQ, Phylogenetics.isUnrootedTree_starTree,
       fun q hq => by simp [hQ] at hq⟩
   | @step U _ _ Q E hd hP _ _ ih₁ ih₂ =>
     intro n hne hn
     by_cases hQ : Q = ∅
-    · exact ⟨_, qmcAux_of_eq_empty divide n hQ, isUnrootedTree_starTree,
+    · exact ⟨_, qmcAux_of_eq_empty divide n hQ, Phylogenetics.isUnrootedTree_starTree,
         fun q hq => by simp [hQ] at hq⟩
     -- The split `E` has two taxa or more on each side: each subproblem has fewer taxa.
     obtain ⟨hE2, hEc2, T', hT', hET', hdT'⟩ := hP

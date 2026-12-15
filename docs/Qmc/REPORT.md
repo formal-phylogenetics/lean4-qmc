@@ -19,8 +19,8 @@ Status of the formalization:
   agreed with the maintainer.
 - The paper's proofs use no cited result (Section 2). The divide and conquer framework that the
   paper introduces, the quartet graph, the four cases of a quartet after a split and the join at the
-  artificial taxa, is in the library `Phylogenetics` (`Phylogenetics/Tree/Amalgamation/`); the
-  parsimony score of Observation 8 is in [`Qmc/Basic/`](../../Qmc/Basic).
+  artificial taxa, is in the library `PhyloQmc` of the QMC family (lean4-phylo-qmc,
+  `PhyloQmc/Amalgamation/`); the parsimony score of Observation 8 is in [`Qmc/Basic/`](../../Qmc/Basic).
 - `lake build` succeeds with no `sorry` outside the Challenge, no `axiom` and no `native_decide`;
   [`scripts/Audit.lean`](../../scripts/Audit.lean) checks that every declaration of the library, of the Solution and of the
   required libraries depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound).
@@ -81,7 +81,7 @@ The notation `((a, b), (c, d))` leaves free which cherry is written first and in
 when one of its taxa is in `X'`, `|{a, b, c, d} ∩ X'| = 1`, the case that "Otherwise" leaves is the
 deferred case for `X̄'`. The formalization states the cases on the quartet tree as a pair of cherries,
 symmetric in the two parts: `X'` meets its taxa in a cherry ([`Qmc.Satisfies`](../../Qmc/Graph.lean#L159)), in two taxa that are
-not a cherry ([`Qmc.Violates`](../../Qmc/Graph.lean#L163)), or in one or three taxa ([`Qmc.Defers`](../../Qmc/Graph.lean#L167)); [`Qmc.satisfies_quartetTree_iff`](../../Qmc/Graph.lean#L381)
+not a cherry ([`Qmc.Violates`](../../Qmc/Graph.lean#L163)), or in one or three taxa ([`Qmc.Defers`](../../Qmc/Graph.lean#L167)); [`Qmc.satisfies_quartetTree_iff`](../../Qmc/Graph.lean#L359)
 and its siblings show these are the cases of `Phylogenetics.Amalgamation` for every way of writing
 the quartet. An imprecision; the results hold.
 
@@ -121,7 +121,7 @@ by MaxCut at `α/2 ≤ |E_g|`, where Observation 6 says nothing, and it need not
 quartet trees `ab|cd, ab|ce, ac|de` on five taxa there is no perfect cut and `ρ* = 10`; every exact
 MaxCut returns a nonempty cut at `α = 2, 4, 8` (the cut `{a, b} | {c, d, e}` weighs `10 - α > 0`),
 the doubling ends at `α = 16 > 12 = |E_g|`, and step 3 returns the cut found at `α = 8`, which has a
-bad edge ([`Qmc.Examples.step3_not_perfect`](../../Qmc/Examples.lean#L492)). Observation 6 itself is correct
+bad edge ([`Qmc.Examples.step3_not_perfect`](../../Qmc/Examples.lean#L493)). Observation 6 itself is correct
 ([`Qmc.observation6`](../../Qmc/Ratio.lean#L485)). On such runs the returned cut still has ratio `ρ*` (E6).
 
 The listing has no return statement after step 6. The formalization returns the last nonempty cut
@@ -133,7 +133,7 @@ found, the cut that Observation 7 describes.
 with `|ρ(C) - ρ*| < ε`." This is false for `ε ≥ 1`. On the three quartet trees on four taxa every
 cut has ratio 2, so `ρ* = 2` and every cut weighs `0` at `α = 2`: an exact MaxCut may return the
 empty cut there. Then `b_u = 2`, `b_l = 1`, the bisection never runs for `ε ≥ 1`, and no cut is
-returned ([`Qmc.Examples.observation7_false`](../../Qmc/Examples.lean#L437)). This is the only way it fails: when the first MaxCut, at
+returned ([`Qmc.Examples.observation7_false`](../../Qmc/Examples.lean#L438)). This is the only way it fails: when the first MaxCut, at
 `α = 2`, returns a nonempty cut, the observation holds for every `ε > 0`
 ([`Qmc.observation7_of_isNonemptyCut`](../../Qmc/Parametric.lean#L299)), and when it returns the empty cut, which forces `ρ* = 2`, it
 holds for `0 < ε < 1`, the first bisection step then finding a nonempty cut ([`Qmc.observation7`](../../Qmc/Parametric.lean#L252)).
@@ -172,8 +172,8 @@ quartet passes to further step", and its step "the algorithm finds a correct spl
 split found to be a split of `T`, while the hypothesis gives a split consistent with the quartets.
 With `T` the tree with the single split `{1, 2, 5} | {3, 4}`, which satisfies 12|34 and 15|34, the
 split `{1, 2} | {3, 4, 5}` is consistent with these quartets and defers 15|34
-([`Qmc.Examples.claim_base_case_gap`](../../Qmc/Examples.lean#L393)): the base case fails, and the subproblems' trees need not have
-fewer splits than `T`. The Claim holds ([`Qmc.claim`](../../Qmc/Algorithm.lean#L475)), by induction on the recursion with the
+([`Qmc.Examples.claim_base_case_gap`](../../Qmc/Examples.lean#L394)): the base case fails, and the subproblems' trees need not have
+fewer splits than `T`. The Claim holds ([`Qmc.claim`](../../Qmc/Algorithm.lean#L476)), by induction on the recursion with the
 paper's steps (Section 7).
 
 ### E10. Short quartets and Fig. 10 (Section 2.6, pp. 711-712)
@@ -250,7 +250,7 @@ internal edge against a binary tree that has it, with FP rate 0, FN rate 1/2 and
 | --- | --- | --- | --- |
 | Observation 4 (E3) | the taxon is in a quartet of `Q` (the paper's "quartets over `X`") | a taxon in no quartet: its singleton cut has no edge | [`Qmc.observation4`](../../Qmc/Ratio.lean#L259), hypothesis `Covers Q` |
 | Observation 5 (E4) | two taxa or more | one taxon (and no quartet): no nonempty cut, `ρ*` undefined | [`Qmc.observation5`](../../Qmc/Ratio.lean#L450), [`Qmc.observation5_card_le_one`](../../Qmc/Ratio.lean#L471) |
-| Observation 7 (E6) | `ε < 1`, or a nonempty cut from the first MaxCut | the three quartet trees on four taxa, `ε = 1`, an empty first cut | [`Qmc.observation7`](../../Qmc/Parametric.lean#L252), [`Qmc.observation7_of_isNonemptyCut`](../../Qmc/Parametric.lean#L299), [`Qmc.Examples.observation7_false`](../../Qmc/Examples.lean#L437) |
+| Observation 7 (E6) | `ε < 1`, or a nonempty cut from the first MaxCut | the three quartet trees on four taxa, `ε = 1`, an empty first cut | [`Qmc.observation7`](../../Qmc/Parametric.lean#L252), [`Qmc.observation7_of_isNonemptyCut`](../../Qmc/Parametric.lean#L299), [`Qmc.Examples.observation7_false`](../../Qmc/Examples.lean#L438) |
 | RF rate (E12) | as many internal edges in both trees | five taxa, one internal edge against two | [`Qmc.rfRate_eq_average`](../../Qmc/Evaluation.lean#L57), [`Qmc.rfRate_ne_average`](../../Qmc/Evaluation.lean#L68) |
 
 ## 5. Redundant hypotheses
@@ -264,18 +264,18 @@ internal edge against a binary tree that has it, with FP rate 0, FN rate 1/2 and
 ## 6. How the formalization reads the paper
 
 - **Taxa and quartets.** The taxa are a finite type; a quartet tree is the unordered pair of its
-  cherries ([`Phylogenetics.QuartetTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Defs.lean#L67)); `Q` is a finite set of them, so that repeated quartets are
+  cherries ([`Phylogenetics.QuartetTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Defs.lean#L79)); `Q` is a finite set of them, so that repeated quartets are
   one, as in the paper's sets. A tree is the family of the sides of its splits
-  ([`Phylogenetics.IsUnrootedTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Defs.lean#L49)), and it satisfies a quartet when one of its sides meets the
-  quartet's taxa in a cherry ([`Phylogenetics.Displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Defs.lean#L84)), the paper's `((a, b), (c, d))`.
+  ([`Phylogenetics.IsUnrootedTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Defs.lean#L52)), and it satisfies a quartet when one of its sides meets the
+  quartet's taxa in a cherry ([`Phylogenetics.Displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Defs.lean#L96)), the paper's `((a, b), (c, d))`.
 - **The graph `G(Q)`.** The good and bad edges between two taxa are counted with multiplicity
-  ([`Phylogenetics.Amalgamation.goodEdge`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Amalgamation/Graph.lean#L46), `badEdge`, with weight 1 on `Q`); a cut is a set of taxa,
+  ([`Phylogenetics.Amalgamation.goodEdge`](https://github.com/formal-phylogenetics/lean4-phylo-qmc/blob/de2a72bad068d71319c4cbfd7549bd85ca759be0/PhyloQmc/Amalgamation/Graph.lean#L46), `badEdge`, with weight 1 on `Q`); a cut is a set of taxa,
   the same cut as its complement, and contains [`Qmc.good`](../../Qmc/Graph.lean#L68) good and [`Qmc.bad`](../../Qmc/Graph.lean#L71) bad edges.
 - **The edge ratio.** `ρ(C)` is undefined for a perfect cut; [`Qmc.edgeRatio`](../../Qmc/Ratio.lean#L32) is `good / bad`, and
   every statement that uses it assumes a bad edge. `ρ*` ([`Qmc.ratioStar`](../../Qmc/Ratio.lean#L51)) is defined when there is a
   nonempty cut and no perfect one.
 - **MaxCut.** A procedure on weighted graphs is a parameter; "returns the maximum cut" is
-  [`Qmc.IsMaxCut`](../../Qmc/Graph.lean#L536) of what it returns. Ties are its own: the statements hold for every exact MaxCut,
+  [`Qmc.IsMaxCut`](../../Qmc/Graph.lean#L514) of what it returns. Ties are its own: the statements hold for every exact MaxCut,
   and the counterexamples exhibit one.
 - **Parametric MaxCut.** The listing, as [`Qmc.Model.parametricMaxCut`](../../palomar/Qmc/Challenge.lean#L289) with its loops
   [`Qmc.Model.doubling`](../../palomar/Qmc/Challenge.lean#L237) and [`Qmc.Model.bisection`](../../palomar/Qmc/Challenge.lean#L256); it returns the last nonempty cut found (E5), and
@@ -288,21 +288,21 @@ internal edge against a binary tree that has it, with FP rate 0, FN rate 1/2 and
   taxon may be the one outside ([`Qmc.mem_subQuartets`](../../Qmc/Algorithm.lean#L68)). The
   divide step is a parameter ([`Qmc.Divide`](../../Qmc/Algorithm.lean#L48)), Parametric MaxCut for QMC itself ([`Qmc.pmcDivide`](../../Qmc/Algorithm.lean#L55)). The
   recursion carries a budget of steps ([`Qmc.qmcAux`](../../Qmc/Algorithm.lean#L79)) and returns nothing when it runs out: the
-  paper's algorithm "might run forever" after a singleton cut ([`Qmc.singletonDivide_forever`](../../Qmc/Algorithm.lean#L304)), and a
-  larger budget returns the same tree ([`Qmc.qmcAux_mono`](../../Qmc/Algorithm.lean#L279)). [`Qmc.qmc`](../../Qmc/Algorithm.lean#L94) gives it the number of taxa,
-  enough when every cut has two taxa or more on each side ([`Qmc.terminates`](../../Qmc/Algorithm.lean#L247)).
+  paper's algorithm "might run forever" after a singleton cut ([`Qmc.singletonDivide_forever`](../../Qmc/Algorithm.lean#L305)), and a
+  larger budget returns the same tree ([`Qmc.qmcAux_mono`](../../Qmc/Algorithm.lean#L280)). [`Qmc.qmc`](../../Qmc/Algorithm.lean#L94) gives it the number of taxa,
+  enough when every cut has two taxa or more on each side ([`Qmc.terminates`](../../Qmc/Algorithm.lean#L248)).
 - **The Claim.** "A split consistent with the input set of quartets" reads, with the paper's
   definition of consistency for a set of trees, as an internal edge of some tree satisfying every
-  quartet of the step ([`Qmc.SplitConsistent`](../../Qmc/Algorithm.lean#L356)). The paper's definition of a split (p. 706) includes the
+  quartet of the step ([`Qmc.SplitConsistent`](../../Qmc/Algorithm.lean#L357)). The paper's definition of a split (p. 706) includes the
   pendant edges; the Claim's proof counts internal edges ("the number of splits `k` in the tree", "a
   tree with two internal nodes"), and a singleton cut, consistent with every consistent set, can make
-  the algorithm run forever ([`Qmc.singletonDivide_forever`](../../Qmc/Algorithm.lean#L304)): the reading takes internal edges. "At every step" is [`Qmc.EveryStep`](../../Qmc/Algorithm.lean#L362), on
+  the algorithm run forever ([`Qmc.singletonDivide_forever`](../../Qmc/Algorithm.lean#L305)): the reading takes internal edges. "At every step" is [`Qmc.EveryStep`](../../Qmc/Algorithm.lean#L363), on
   the steps of the run. These hypotheses can be met: a divide step that picks a consistent
-  split meets them on every consistent input ([`Qmc.everyStep_consistentDivide`](../../Qmc/Algorithm.lean#L592)), and QMC with it
-  returns a tree consistent with the quartets ([`Qmc.qmc_consistentDivide`](../../Qmc/Algorithm.lean#L633)). The trees of
+  split meets them on every consistent input ([`Qmc.everyStep_consistentDivide`](../../Qmc/Algorithm.lean#L593)), and QMC with it
+  returns a tree consistent with the quartets ([`Qmc.qmc_consistentDivide`](../../Qmc/Algorithm.lean#L634)). The trees of
   Observation 8 exist too ([`Qmc.isPhylogeneticTree_star`](../../Qmc/MRP.lean#L291)).
 - **Short quartets.** On a tree given by its splits, the four subtrees around an edge are the largest
-  sides strictly inside each side of the edge ([`Phylogenetics.childClusters`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Hierarchy/Defs.lean#L38)), and the distance from
+  sides strictly inside each side of the edge ([`Phylogenetics.childClusters`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Hierarchy/Defs.lean#L38)), and the distance from
   the root of a subtree to one of its taxa is the number of sides strictly inside the subtree that
   contain the taxon ([`Qmc.Examples.depthIn`](../../Qmc/ShortQuartets.lean#L48)): the edges on the path between them.
 - **Parsimony and MRP.** A tree over `X` is a Mathlib graph that is a tree, with `X` in bijection
@@ -311,7 +311,7 @@ internal edge against a binary tree that has it, with FP rate 0, FN rate 1/2 and
   with it ([`SimpleGraph.parsimonyScore`](../../Qmc/Basic/Combinatorics/SimpleGraph/Parsimony.lean#L43), missing states free).
 - **Measures.** FP, FN and RF rates count internal edges ([`Qmc.fpRate`](../../Qmc/Evaluation.lean#L44), [`Qmc.fnRate`](../../Qmc/Evaluation.lean#L48),
   [`Qmc.rfRate`](../../Qmc/Evaluation.lean#L52)); the MAST score is over trees on the same taxa, restricted along
-  [`Phylogenetics.pullTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/Splice.lean#L408) ([`Qmc.mastScore`](../../Qmc/Evaluation.lean#L96)).
+  [`Phylogenetics.pullTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Splice.lean#L408) ([`Qmc.mastScore`](../../Qmc/Evaluation.lean#L96)).
 - **Figures.** The taxa are `Fin n`, the paper's taxon `k` being `k - 1`.
 
 Corrections of statements, agreed with the maintainer: Observation 5 on two taxa or more (E4);
@@ -326,7 +326,7 @@ forced by an error or a gap of the paper's argument:
 
 | Result | The paper's argument | The formalization's | Why it is necessary | E-item |
 | --- | --- | --- | --- | --- |
-| The Claim ([`Qmc.claim_divide`](../../Qmc/Algorithm.lean#L462)) | Induction on the number of splits of `T`: the base case finds `T`'s single split and passes no quartet on; the step finds "a correct split" | Induction on the recursion, with the paper's steps: the quartets inside a part and the deferred quartets through the subproblems and the join, the satisfied ones through the split | A split consistent with the quartets need not be a split of `T`, and the subproblems' trees need not have fewer splits ([`Qmc.Examples.claim_base_case_gap`](../../Qmc/Examples.lean#L393)) | E9 |
+| The Claim ([`Qmc.claim_divide`](../../Qmc/Algorithm.lean#L463)) | Induction on the number of splits of `T`: the base case finds `T`'s single split and passes no quartet on; the step finds "a correct split" | Induction on the recursion, with the paper's steps: the quartets inside a part and the deferred quartets through the subproblems and the join, the satisfied ones through the split | A split consistent with the quartets need not be a split of `T`, and the subproblems' trees need not have fewer splits ([`Qmc.Examples.claim_base_case_gap`](../../Qmc/Examples.lean#L394)) | E9 |
 | Observation 7 ([`Qmc.observation7`](../../Qmc/Parametric.lean#L252)) | The search ends with an interval of width at most `ε` holding a nonempty cut; its upper end comes from Observation 6 when the doubling passes `\|E_g\|` (step 3) | The same for the runs that reach the bisection; for the runs that end at step 3, every cut of nonnegative weight at the last `α` has one bad edge, so the returned cut has ratio `ρ*`; when the first MaxCut returns the empty cut, Corollary 2 places `ρ*` at 2 | The cut of step 3 is found at `α ≤ \|E_g\|`, where Observation 6 says nothing, and can have a bad edge (E5); the interval `[1, 2]` holds no nonempty cut found when the first MaxCut returns the empty cut | E5, E6 |
 
 The results that the paper states without proof (Observations 1, 3 and 8, the existence of
@@ -456,7 +456,7 @@ Searched on 2026-12-14: the paper's reference list; OpenAlex's list of the works
 
 - QMC's sequel (Snir, Rao 2012) and weighted QMC (Avni, Cohen, Snir 2015) are the next papers of
   the family; their formalizations would build on this repository, and on the framework in
-  `Phylogenetics/Tree/Amalgamation/`.
+  lean4-phylo-qmc (`PhyloQmc/Amalgamation/`).
 - MaxCut is a parameter: the heuristic of the paper's reference [29], and a bound on its quality,
   would complete the algorithm as run.
 - [`Qmc/Basic/`](../../Qmc/Basic) holds the parsimony score of a character on a labelled graph, which the library of the
