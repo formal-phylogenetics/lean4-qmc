@@ -223,8 +223,8 @@ The paper gives no proof of Observation 8.
 
 "We note that the RF error rate is the average of these two error rates." The paper does not define
 the RF rate. Normalized by the internal edges of both trees, it is the average of the FP and FN
-rates when the two trees have as many internal edges ([`Qmc.rfRate_eq_average`](../../Qmc/Evaluation.lean#L57)), as two binary trees
-on the same taxa do, and not in general ([`Qmc.rfRate_ne_average`](../../Qmc/Evaluation.lean#L68): on five taxa, a tree with one
+rates when the two trees have as many internal edges ([`Qmc.rfRate_eq_average`](../../Qmc/Evaluation.lean#L60)), as two binary trees
+on the same taxa do, and not in general ([`Qmc.rfRate_ne_average`](../../Qmc/Evaluation.lean#L71): on five taxa, a tree with one
 internal edge against a binary tree that has it, with FP rate 0, FN rate 1/2 and RF rate 1/3).
 
 ### E13. Typos
@@ -251,7 +251,7 @@ internal edge against a binary tree that has it, with FP rate 0, FN rate 1/2 and
 | Observation 4 (E3) | the taxon is in a quartet of `Q` (the paper's "quartets over `X`") | a taxon in no quartet: its singleton cut has no edge | [`Qmc.observation4`](../../Qmc/Ratio.lean#L259), hypothesis `Covers Q` |
 | Observation 5 (E4) | two taxa or more | one taxon (and no quartet): no nonempty cut, `ρ*` undefined | [`Qmc.observation5`](../../Qmc/Ratio.lean#L450), [`Qmc.observation5_card_le_one`](../../Qmc/Ratio.lean#L471) |
 | Observation 7 (E6) | `ε < 1`, or a nonempty cut from the first MaxCut | the three quartet trees on four taxa, `ε = 1`, an empty first cut | [`Qmc.observation7`](../../Qmc/Parametric.lean#L252), [`Qmc.observation7_of_isNonemptyCut`](../../Qmc/Parametric.lean#L299), [`Qmc.Examples.observation7_false`](../../Qmc/Examples.lean#L438) |
-| RF rate (E12) | as many internal edges in both trees | five taxa, one internal edge against two | [`Qmc.rfRate_eq_average`](../../Qmc/Evaluation.lean#L57), [`Qmc.rfRate_ne_average`](../../Qmc/Evaluation.lean#L68) |
+| RF rate (E12) | as many internal edges in both trees | five taxa, one internal edge against two | [`Qmc.rfRate_eq_average`](../../Qmc/Evaluation.lean#L60), [`Qmc.rfRate_ne_average`](../../Qmc/Evaluation.lean#L71) |
 
 ## 5. Redundant hypotheses
 
@@ -309,9 +309,13 @@ internal edge against a binary tree that has it, with FP rate 0, FN rate 1/2 and
   with its leaves ([`Qmc.IsPhylogeneticTree`](../../Qmc/MRP.lean#L41)); the parsimony score of a character is the least
   number of edges with different states at their ends, over the assignments of states that agree
   with it ([`SimpleGraph.parsimonyScore`](../../Qmc/Basic/Combinatorics/SimpleGraph/Parsimony.lean#L43), missing states free).
-- **Measures.** FP, FN and RF rates count internal edges ([`Qmc.fpRate`](../../Qmc/Evaluation.lean#L44), [`Qmc.fnRate`](../../Qmc/Evaluation.lean#L48),
-  [`Qmc.rfRate`](../../Qmc/Evaluation.lean#L52)); the MAST score is over trees on the same taxa, restricted along
-  [`Phylogenetics.pullTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Splice.lean#L408) ([`Qmc.mastScore`](../../Qmc/Evaluation.lean#L96)).
+- **Measures.** FP, FN and RF rates count internal edges ([`Qmc.fpRate`](../../Qmc/Evaluation.lean#L47), [`Qmc.fnRate`](../../Qmc/Evaluation.lean#L51),
+  [`Qmc.rfRate`](../../Qmc/Evaluation.lean#L55)). On unrooted trees they are, as real numbers, the
+  false negative rate [`Phylogenetics.fnRate`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/RobinsonFoulds.lean#L143) and the normalized Robinson-Foulds distance
+  [`Phylogenetics.nrfDistance`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/RobinsonFoulds.lean#L148) of lean4-phylogenetics, which count the two sides of each internal
+  edge, in `ℚ` ([`Qmc.fnRate_eq_cast_fnRate`](../../Qmc/Evaluation.lean#L147), [`Qmc.fpRate_eq_cast_fnRate`](../../Qmc/Evaluation.lean#L156),
+  [`Qmc.rfRate_eq_cast_nrfDistance`](../../Qmc/Evaluation.lean#L165)). The MAST score is over trees on the same taxa, restricted along
+  [`Phylogenetics.pullTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Splice.lean#L408) ([`Qmc.mastScore`](../../Qmc/Evaluation.lean#L180)).
 - **Figures.** The taxa are `Fin n`, the paper's taxon `k` being `k - 1`.
 
 Corrections of statements, agreed with the maintainer: Observation 5 on two taxa or more (E4);

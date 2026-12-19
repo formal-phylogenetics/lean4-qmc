@@ -1,6 +1,7 @@
 module
 
 public import Phylogenetics.Tree.Splice
+public import Phylogenetics.Tree.RobinsonFoulds
 
 /-!
 # The measures of accuracy (Snir, Rao 2010, Sections 3.1 and 3.2)
@@ -14,7 +15,9 @@ sides with two taxa or more each (`Phylogenetics.internalSides` holds both sides
   two error rates": the paper does not define the RF rate; normalized by the internal edges of both
   trees (`rfRate`), it is their average when the two trees have as many internal edges
   (`rfRate_eq_average`, binary trees on the same taxa for one), and not in general
-  (`rfRate_ne_average`).
+  (`rfRate_ne_average`). On unrooted trees the three rates are those of lean4-phylogenetics, as
+  real numbers: `Phylogenetics.fnRate` (`fnRate_eq_cast_fnRate`, `fpRate_eq_cast_fnRate`) and
+  `Phylogenetics.nrfDistance` (`rfRate_eq_cast_nrfDistance`).
 * The MAST score and distance (`mastScore`, `mastDistance`): the largest set of taxa on which the two
   trees agree, and `1` minus its share of the taxa; distance `0` makes the trees identical
   (`eq_of_mastDistance_eq_zero`).
@@ -85,6 +88,87 @@ theorem rfRate_ne_average :
   unfold rfRate fpRate fnRate
   rw [hT, hT₀, hm, hm₀]
   norm_num
+
+/-! ### The rates of lean4-phylogenetics
+
+`Phylogenetics.fnRate` and `Phylogenetics.nrfDistance` count each internal edge as its two sides,
+in `ℚ`. In an unrooted tree the sides of the internal edges come in pairs `A`, `Aᶜ`, so that on
+unrooted trees the rates above are these, as real numbers. -/
+
+/-- A family of sets of two taxa or more, closed under complements, has an even number of members:
+`A ↦ Aᶜ` pairs the members that contain a taxon `x` with those that do not. -/
+private theorem two_dvd_card {S : Finset (Finset V)} (hS : ∀ A ∈ S, Aᶜ ∈ S)
+    (h2 : ∀ A ∈ S, 2 ≤ A.card) : 2 ∣ S.card := by
+  rcases isEmpty_or_nonempty V with hV | ⟨⟨x⟩⟩
+  · have hS₀ : S = ∅ := eq_empty_of_forall_notMem fun A hA => by
+      have := (h2 A hA).trans (card_le_univ A)
+      rw [Fintype.card_eq_zero] at this
+      omega
+    rw [hS₀, card_empty]
+    exact dvd_zero 2
+  · have h : (S.filter fun A => x ∈ A).card + (S.filter fun A => x ∉ A).card = S.card :=
+      card_filter_add_card_filter_not _
+    have e : (S.filter fun A => x ∉ A) = (S.filter fun A => x ∈ A).image compl := by
+      ext A
+      simp only [mem_filter, mem_image]
+      constructor
+      · rintro ⟨hA, hx⟩
+        exact ⟨Aᶜ, ⟨hS A hA, mem_compl.2 hx⟩, compl_compl A⟩
+      · rintro ⟨B, ⟨hB, hx⟩, rfl⟩
+        exact ⟨hS B hB, fun h => mem_compl.1 h hx⟩
+    rw [e, card_image_of_injective _ compl_injective] at h
+    exact ⟨(S.filter fun A => x ∈ A).card, by omega⟩
+
+/-- The complement of a side of an internal edge of an unrooted tree is one too. -/
+private theorem compl_mem_internalSides {T : Finset (Finset V)} (hT : IsUnrootedTree T)
+    {A : Finset V} (hA : A ∈ internalSides T) : Aᶜ ∈ internalSides T := by
+  simp only [internalSides, mem_filter, compl_compl] at hA ⊢
+  exact ⟨hT.compl_mem hA.1, hA.2.2, hA.2.1⟩
+
+/-- An unrooted tree has half as many internal edges as sides of internal edges. -/
+private theorem two_mul_internalEdges {T : Finset (Finset V)} (hT : IsUnrootedTree T) :
+    2 * internalEdges T = (internalSides T).card :=
+  Nat.mul_div_cancel' (two_dvd_card (fun _ => compl_mem_internalSides hT)
+    fun _ hA => (mem_filter.1 hA).2.1)
+
+/-- The internal edges of an unrooted tree `T` missing from an unrooted tree `T₀` are half the
+sides of internal edges of `T` missing from those of `T₀`. -/
+private theorem two_mul_missingEdges {T T₀ : Finset (Finset V)} (hT : IsUnrootedTree T)
+    (hT₀ : IsUnrootedTree T₀) :
+    2 * missingEdges T T₀ = (internalSides T \ internalSides T₀).card := by
+  refine Nat.mul_div_cancel' (two_dvd_card (fun A hA => ?_)
+    fun A hA => (mem_filter.1 (mem_sdiff.1 hA).1).2.1)
+  rw [mem_sdiff] at hA ⊢
+  refine ⟨compl_mem_internalSides hT hA.1, fun h => hA.2 ?_⟩
+  simpa using compl_mem_internalSides hT₀ h
+
+/-- The false negative rate of an unrooted tree `T` against an unrooted model tree `T₀` is
+`Phylogenetics.fnRate T₀ T`, as a real number. -/
+theorem fnRate_eq_cast_fnRate {T T₀ : Finset (Finset V)} (hT : IsUnrootedTree T)
+    (hT₀ : IsUnrootedTree T₀) : fnRate T T₀ = (Phylogenetics.fnRate T₀ T : ℝ) := by
+  rw [Phylogenetics.cast_fnRate, ← two_mul_missingEdges hT₀ hT, ← two_mul_internalEdges hT₀,
+    fnRate]
+  push_cast
+  rw [mul_div_mul_left _ _ two_ne_zero]
+
+/-- The false positive rate of an unrooted tree `T` against an unrooted model tree `T₀` is
+`Phylogenetics.fnRate T T₀`, as a real number. -/
+theorem fpRate_eq_cast_fnRate {T T₀ : Finset (Finset V)} (hT : IsUnrootedTree T)
+    (hT₀ : IsUnrootedTree T₀) : fpRate T T₀ = (Phylogenetics.fnRate T T₀ : ℝ) := by
+  rw [Phylogenetics.cast_fnRate, ← two_mul_missingEdges hT hT₀, ← two_mul_internalEdges hT,
+    fpRate]
+  push_cast
+  rw [mul_div_mul_left _ _ two_ne_zero]
+
+/-- The RF rate of two unrooted trees is their normalized Robinson-Foulds distance
+`Phylogenetics.nrfDistance`, as a real number. -/
+theorem rfRate_eq_cast_nrfDistance {T T₀ : Finset (Finset V)} (hT : IsUnrootedTree T)
+    (hT₀ : IsUnrootedTree T₀) : rfRate T T₀ = (Phylogenetics.nrfDistance T T₀ : ℝ) := by
+  rw [Phylogenetics.cast_nrfDistance, ← two_mul_missingEdges hT hT₀,
+    ← two_mul_missingEdges hT₀ hT, ← two_mul_internalEdges hT, ← two_mul_internalEdges hT₀,
+    rfRate]
+  push_cast
+  rw [← mul_add, ← mul_add, mul_div_mul_left _ _ two_ne_zero]
 
 /-- The tree `T` induced on the taxa `A`, `T|A`: the sides of `T` restricted to `A`. -/
 def restrictTo (T : Finset (Finset V)) (A : Finset V) : Finset (Finset A) :=
